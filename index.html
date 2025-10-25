@@ -1,1 +1,3341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente Personal para Programadores</title>
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
 
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyAhv-YbGeDCqEeFfwXR1J6MzrMaEn4ROE4",
+    authDomain: "asistente-programador.firebaseapp.com",
+    projectId: "asistente-programador",
+    storageBucket: "asistente-programador.firebasestorage.app",
+    messagingSenderId: "631776987239",
+    appId: "1:631776987239:web:0bca145be43a6794a4acc2",
+    measurementId: "G-9WDR654LHY"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+    <style>
+        /* Variables CSS para theming */
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --bg-tertiary: #333333;
+            --accent-primary: #667eea;
+            --accent-secondary: #764ba2;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #404040;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --priority-high: #ef4444;
+            --priority-medium: #f59e0b;
+            --priority-low: #10b981;
+            --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e5e5e5;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #d0d0d0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Layout principal */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            transition: transform 0.3s ease;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        /* Main content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 101;
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .widget {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .widget-title {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .widget-value {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: var(--font-mono);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        /* Kanban Board */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .kanban-column {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .kanban-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .kanban-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .kanban-count {
+            background: var(--bg-tertiary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .task-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-primary);
+            cursor: move;
+        }
+
+        .task-card.priority-high {
+            border-left-color: var(--priority-high);
+        }
+
+        .task-card.priority-medium {
+            border-left-color: var(--priority-medium);
+        }
+
+        .task-card.priority-low {
+            border-left-color: var(--priority-low);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .task-description {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--priority-high);
+        }
+
+        .priority-medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--priority-medium);
+        }
+
+        .priority-low {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--priority-low);
+        }
+
+        /* Snippets */
+        .snippet-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .snippet-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .snippet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .snippet-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .snippet-language {
+            background: var(--accent-primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .snippet-code {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre;
+            border: 1px solid var(--border-color);
+        }
+
+        .snippet-description {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .snippet-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Calendar */
+        .calendar-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .calendar-view {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .calendar-day:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .calendar-day.has-event {
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .calendar-day.today {
+            background: var(--accent-primary);
+            color: white;
+            font-weight: bold;
+        }
+
+        .event-list {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .event-item {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .event-item.completed {
+            opacity: 0.6;
+            border-left-color: var(--success);
+        }
+
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .event-time {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        /* Notes */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .note-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .note-preview {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .note-date {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* Chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .chat-message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            background: var(--bg-tertiary);
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 70%;
+        }
+
+        .chat-message.user .message-content {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        /* Login/Register Screens */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 24px;
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+        }
+
+        .auth-link a {
+            color: var(--accent-primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid var(--danger);
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border: 1px solid var(--success);
+            font-size: 14px;
+        }
+
+        /* Notification Banner */
+        .notification-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, var(--danger), #c53030);
+            color: white;
+            padding: 16px 20px;
+            z-index: 1001;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification-icon {
+            font-size: 24px;
+        }
+
+        .notification-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* User Badge in Sidebar */
+        .user-badge {
+            background: var(--bg-tertiary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .user-username {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px;
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Badge Counter */
+        .badge {
+            background: var(--danger);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        /* User Management */
+        .user-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .user-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info h3 {
+            margin-bottom: 8px;
+        }
+
+        .user-stats {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .mb-2 {
+            margin-bottom: 16px;
+        }
+
+        .mt-2 {
+            margin-top: 16px;
+        }
+
+        /* Chart */
+        .chart-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            height: 300px;
+        }
+
+        /* Search bar */
+        .search-bar {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mobile-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-container {
+                grid-template-columns: 1fr;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Settings */
+        .settings-section {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .settings-section h3 {
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: var(--bg-tertiary);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-primary);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(24px);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 2px dashed var(--border-color);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .empty-state-description {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="auth-container">
+        <div class="auth-card fade-in">
+            <div class="auth-logo">💻</div>
+            <h1 class="auth-title">DevAssist</h1>
+            <p class="auth-subtitle">Inicia sesión para continuar</p>
+            <div id="loginError" class="error-message hidden"></div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" class="form-input" id="loginUsername" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" class="form-input" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Iniciar Sesión</button>
+            </form>
+            <div class="auth-link">
+                ¿No tienes cuenta? <a onclick="showRegister()">Regístrate</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="registerScreen" class="auth-container hidden">
+        <div class="auth-card fade-in">
+            <div class="auth-logo">📝</div>
+            <h1 class="auth-title">Crear Cuenta</h1>
+            <p class="auth-subtitle">Regístrate en DevAssist</p>
+            <div id="registerError" class="error-message hidden"></div>
+            <div id="registerSuccess" class="success-message hidden"></div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" class="form-input" id="registerFullName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" class="form-input" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" class="form-input" id="registerPassword" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirmar Contraseña</label>
+                    <input type="password" class="form-input" id="registerConfirmPassword" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Registrarse</button>
+            </form>
+            <div class="auth-link">
+                ¿Ya tienes cuenta? <a onclick="showLogin()">Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Banner -->
+    <div id="notificationBanner" class="notification-banner hidden">
+        <div class="notification-content">
+            <span class="notification-icon">⚠️</span>
+            <div>
+                <strong id="notificationTitle">¡Atención!</strong>
+                <div id="notificationMessage" style="font-size: 14px; margin-top: 4px;"></div>
+            </div>
+        </div>
+        <button class="notification-close" onclick="closeNotification()">×</button>
+    </div>
+
+    <div class="app-container" data-theme="dark" id="appContainer" style="display: none;">
+        <!-- Mobile Toggle -->
+        <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">💻 DevAssist</div>
+            
+            <!-- User Badge -->
+            <div class="user-badge">
+                <div class="user-name" id="sidebarUserName">Usuario</div>
+                <div class="user-username" id="sidebarUsername">@username</div>
+                <button class="logout-btn" onclick="handleLogout()">🚪 Cerrar Sesión</button>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a class="nav-link active" onclick="navigateTo('dashboard')">
+                            <span class="nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('tasks')">
+                            <span class="nav-icon">✓</span>
+                            <span>Gestor de Tareas</span>
+                            <span class="badge" id="tasksBadge" style="display: none;">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('snippets')">
+                            <span class="nav-icon">{ }</span>
+                            <span>Code Snippets</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('calendar')">
+                            <span class="nav-icon">📅</span>
+                            <span>Calendario</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('notes')">
+                            <span class="nav-icon">📝</span>
+                            <span>Notas Rápidas</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('assistant')">
+                            <span class="nav-icon">🤖</span>
+                            <span>Asistente IA</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('users')">
+                            <span class="nav-icon">👥</span>
+                            <span>Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('python-launcher')" style="background: rgba(102, 126, 234, 0.15); border: 1px solid var(--accent-primary);">
+                            <span class="nav-icon">🐍</span>
+                            <span>Lanzador Python</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="navigateTo('settings')">
+                            <span class="nav-icon">⚙️</span>
+                            <span>Configuración</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dashboard -->
+            <section id="view-dashboard" class="view-section">
+                <div class="page-header">
+                    <h1>¡Hola, <span id="userName">Programador</span>! 👋</h1>
+                    <p>Aquí está tu resumen de hoy</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="widget">
+                        <div class="widget-title">Tareas Pendientes</div>
+                        <div class="widget-value" id="widget-tasks">0</div>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-title">Code Snippets</div>
+                        <div class="widget-value" id="widget-snippets">0</div>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-title">Próximos Eventos</div>
+                        <div class="widget-value" id="widget-events">0</div>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-title">Notas Guardadas</div>
+                        <div class="widget-value" id="widget-notes">0</div>
+                    </div>
+                </div>
+
+                <div id="highPriorityAlert" class="card" style="display: none; background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1)); border: 2px solid var(--danger); margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="font-size: 48px;">⚠️</div>
+                        <div style="flex: 1;">
+                            <h3 style="margin-bottom: 8px; color: var(--danger);">Tareas de Alta Prioridad</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 12px;" id="highPriorityMessage">
+                                Tienes tareas urgentes que requieren tu atención
+                            </p>
+                            <button class="btn btn-danger" onclick="navigateTo('tasks')" style="padding: 8px 16px;">
+                                Ver Tareas Urgentes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1)); border: 2px solid var(--accent-primary); text-align: center; padding: 30px;">
+                    <div style="font-size: 48px; margin-bottom: 12px;">🐍</div>
+                    <h3 style="margin-bottom: 12px;">¿Listo para más potencia?</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        Accede al Lanzador Python para ejecutar tu asistente personal desarrollado en Python
+                    </p>
+                    <button class="btn btn-primary" onclick="navigateTo('python-launcher')" style="font-size: 16px; padding: 12px 24px;">
+                        🚀 Ir al Lanzador Python
+                    </button>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 16px;">🎯 Comienza tu Productividad</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                        Tu espacio de trabajo está limpio y listo. Comienza agregando tareas, snippets de código, eventos o notas para empezar a trabajar de manera más organizada.
+                    </p>
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="showNewTaskFromDashboard()">+ Nueva Tarea</button>
+                        <button class="btn btn-secondary" onclick="showNewSnippetFromDashboard()">+ Nuevo Snippet</button>
+                        <button class="btn btn-secondary" onclick="showNewEventFromDashboard()">+ Nuevo Evento</button>
+                        <button class="btn btn-secondary" onclick="showNewNoteFromDashboard()">+ Nueva Nota</button>
+                    </div>
+                </div>
+
+                <div class="card" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">Productividad Semanal</h3>
+                    <div style="background: var(--bg-tertiary); border-radius: 8px; padding: 20px;">
+                        <div style="display: flex; gap: 12px; align-items: flex-end; height: 200px;">
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 60%;"></div>
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 80%;"></div>
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 70%;"></div>
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 90%;"></div>
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 75%;"></div>
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 85%;"></div>
+                            <div style="flex: 1; background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary)); border-radius: 4px; height: 95%;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-around; margin-top: 12px; color: var(--text-secondary); font-size: 12px;">
+                            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks -->
+            <section id="view-tasks" class="view-section hidden">
+                <div class="page-header flex-between">
+                    <div>
+                        <h1>Gestor de Tareas</h1>
+                        <p>Organiza tu trabajo con el sistema Kanban</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openTaskModal()">+ Nueva Tarea</button>
+                </div>
+
+                <div class="kanban-board" id="kanbanBoard"></div>
+            </section>
+
+            <!-- Snippets -->
+            <section id="view-snippets" class="view-section hidden">
+                <div class="page-header flex-between">
+                    <div>
+                        <h1>Code Snippets</h1>
+                        <p>Tu biblioteca de fragmentos de código</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openSnippetModal()">+ Nuevo Snippet</button>
+                </div>
+
+                <input type="text" class="search-bar" id="snippetSearch" placeholder="Buscar por título o lenguaje..." oninput="filterSnippets()">
+
+                <div class="snippet-list" id="snippetList"></div>
+            </section>
+
+            <!-- Calendar -->
+            <section id="view-calendar" class="view-section hidden">
+                <div class="page-header flex-between">
+                    <div>
+                        <h1>Calendario &amp; Recordatorios</h1>
+                        <p>Gestiona tus eventos y reuniones</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openEventModal()">+ Nuevo Evento</button>
+                </div>
+
+                <div class="calendar-container">
+                    <div class="calendar-view">
+                        <div class="calendar-header">
+                            <h3 id="currentMonth">Octubre 2025</h3>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid"></div>
+                    </div>
+                    <div class="event-list">
+                        <h3 style="margin-bottom: 16px;">Próximos Eventos</h3>
+                        <div id="eventList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notes -->
+            <section id="view-notes" class="view-section hidden">
+                <div class="page-header flex-between">
+                    <div>
+                        <h1>Notas Rápidas</h1>
+                        <p>Captura tus ideas y pensamientos</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openNoteModal()">+ Nueva Nota</button>
+                </div>
+
+                <input type="text" class="search-bar" id="noteSearch" placeholder="Buscar en notas..." oninput="filterNotes()">
+
+                <div class="notes-grid" id="notesList"></div>
+            </section>
+
+            <!-- Users -->
+            <section id="view-users" class="view-section hidden">
+                <div class="page-header flex-between">
+                    <div>
+                        <h1>Gestión de Usuarios</h1>
+                        <p>Administra los usuarios del sistema</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openUserModal()">+ Nuevo Usuario</button>
+                </div>
+
+                <div class="dashboard-grid" style="margin-bottom: 30px;">
+                    <div class="widget">
+                        <div class="widget-title">Total Usuarios</div>
+                        <div class="widget-value" id="widget-total-users">0</div>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-title">Tareas Totales</div>
+                        <div class="widget-value" id="widget-all-tasks">0</div>
+                    </div>
+                    <div class="widget">
+                        <div class="widget-title">Snippets Totales</div>
+                        <div class="widget-value" id="widget-all-snippets">0</div>
+                    </div>
+                </div>
+
+                <div class="user-list" id="userList"></div>
+            </section>
+
+            <!-- Assistant -->
+            <section id="view-assistant" class="view-section hidden">
+                <div class="page-header">
+                    <h1>Asistente IA</h1>
+                    <p>Hazme preguntas sobre tus tareas, snippets o calendario</p>
+                </div>
+
+                <div class="card" style="margin-bottom: 20px; background: rgba(102, 126, 234, 0.1); border: 1px solid var(--accent-primary);">
+                    <h3 style="margin-bottom: 12px;">💡 Comandos Disponibles</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; font-size: 13px;">
+                        <div><strong>• Tareas:</strong> "cuántas tareas tengo", "tareas urgentes"</div>
+                        <div><strong>• Snippets:</strong> "snippets de Python", "busca código"</div>
+                        <div><strong>• Calendario:</strong> "eventos hoy", "próximo evento"</div>
+                        <div><strong>• General:</strong> "ayuda", "quién soy", "estadísticas"</div>
+                    </div>
+                    <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary btn-small" onclick="quickCommand('¿Cuántas tareas tengo?')">Mis Tareas</button>
+                        <button class="btn btn-secondary btn-small" onclick="quickCommand('¿Tengo tareas urgentes?')">Urgentes</button>
+                        <button class="btn btn-secondary btn-small" onclick="quickCommand('Resumen')">Resumen</button>
+                        <button class="btn btn-secondary btn-small" onclick="quickCommand('¿Qué eventos tengo hoy?')">Eventos Hoy</button>
+                        <button class="btn btn-secondary btn-small" onclick="quickCommand('Ayuda')">Ver Más Comandos</button>
+                        <button class="btn btn-danger btn-small" onclick="clearChat()">Limpiar Chat</button>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                ¡Hola! Soy tu asistente personal mejorado. Puedo entender lenguaje natural y ayudarte con:
+                                <br>• Gestionar tareas y ver prioridades
+                                <br>• Buscar y mostrar snippets de código
+                                <br>• Recordarte eventos y calendario
+                                <br>• Analizar tu productividad
+                                <br>• Responder preguntas sobre tus datos
+                                <br><br>Escribe "ayuda" para ver todos los comandos disponibles.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Pregunta algo o usa comandos naturales..." onkeypress="handleChatKeyPress(event)">
+                        <button class="btn btn-primary" onclick="sendMessage()">Enviar</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Python Launcher -->
+            <section id="view-python-launcher" class="view-section hidden">
+                <div class="page-header">
+                    <h1>🐍 Lanzador de Asistente Python</h1>
+                    <p>Ejecuta tu asistente personal creado en Python</p>
+                </div>
+
+                <div class="card" style="text-align: center; padding: 40px;">
+                    <div style="font-size: 80px; margin-bottom: 20px;">🐍</div>
+                    <h2 style="margin-bottom: 20px; font-size: 28px;">Asistente Python</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 30px; font-size: 16px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        Este módulo te permite ejecutar una aplicación de asistente personal desarrollada en Python. 
+                        La aplicación debe estar ubicada en tu directorio local como <code style="background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">python-assistant.py</code>
+                    </p>
+                    <button class="btn btn-primary" onclick="openPythonInstructions()" style="font-size: 18px; padding: 16px 32px; margin-bottom: 20px;">
+                        🚀 Abrir Asistente Python
+                    </button>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="showPythonInstructions()">
+                            📖 Ver Instrucciones Detalladas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 16px;">📋 Requisitos</h3>
+                    <ul style="color: var(--text-secondary); line-height: 2; padding-left: 20px;">
+                        <li>Python 3.7 o superior instalado</li>
+                        <li>Archivo <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px;">python-assistant.py</code> en tu directorio local</li>
+                        <li>Dependencias de Python instaladas (si las hay)</li>
+                        <li>Permisos de ejecución en tu sistema</li>
+                    </ul>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 16px;">✨ Características del Asistente Python</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 20px;">
+                        <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 8px;">🤖</div>
+                            <strong>Automatización</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;">Automatiza tareas repetitivas</p>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 8px;">📊</div>
+                            <strong>Análisis de Datos</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;">Procesa y analiza información</p>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 8px;">🔧</div>
+                            <strong>Personalizable</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;">Adapta el código a tus necesidades</p>
+                        </div>
+                        <div style="background: var(--bg-tertiary); padding: 20px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 32px; margin-bottom: 8px;">⚡</div>
+                            <strong>Alto Rendimiento</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 8px;">Ejecuta tareas eficientemente</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section id="view-settings" class="view-section hidden">
+                <div class="page-header">
+                    <h1>Configuración</h1>
+                    <p>Personaliza tu experiencia</p>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Perfil</h3>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Nombre de Usuario</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Cambia cómo te saludamos</p>
+                        </div>
+                        <button class="btn btn-secondary btn-small" onclick="changeUserName()">Cambiar</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Apariencia</h3>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Modo Oscuro</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Activa o desactiva el tema oscuro</p>
+                        </div>
+                        <div class="toggle-switch active" id="themeToggle" onclick="toggleTheme()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Datos</h3>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Exportar Datos</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Descarga una copia de tus datos</p>
+                        </div>
+                        <button class="btn btn-secondary btn-small" onclick="exportData()">Exportar</button>
+                    </div>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Limpiar Datos</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Elimina todos los datos almacenados</p>
+                        </div>
+                        <button class="btn btn-danger btn-small" onclick="clearAllData()">Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>Información</h3>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Versión</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">v1.0.0 - Asistente Personal Modular</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="taskModalTitle">Nueva Tarea</h2>
+                <button class="modal-close" onclick="closeTaskModal()">×</button>
+            </div>
+            <form onsubmit="saveTask(event)">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-input" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-textarea" id="taskDescription"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Prioridad</label>
+                    <select class="form-select" id="taskPriority">
+                        <option value="baja">Baja</option>
+                        <option value="media">Media</option>
+                        <option value="alta">Alta</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select" id="taskStatus">
+                        <option value="todo">Por Hacer</option>
+                        <option value="inprogress">En Progreso</option>
+                        <option value="completed">Completada</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" id="taskDate">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Snippet Modal -->
+    <div class="modal" id="snippetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="snippetModalTitle">Nuevo Snippet</h2>
+                <button class="modal-close" onclick="closeSnippetModal()">×</button>
+            </div>
+            <form onsubmit="saveSnippet(event)">
+                <input type="hidden" id="snippetId">
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-input" id="snippetTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lenguaje</label>
+                    <select class="form-select" id="snippetLanguage">
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Python">Python</option>
+                        <option value="HTML">HTML</option>
+                        <option value="CSS">CSS</option>
+                        <option value="Java">Java</option>
+                        <option value="C++">C++</option>
+                        <option value="PHP">PHP</option>
+                        <option value="Ruby">Ruby</option>
+                        <option value="Go">Go</option>
+                        <option value="Rust">Rust</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código</label>
+                    <textarea class="form-textarea" id="snippetCode" style="min-height: 200px; font-family: var(--font-mono);" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-input" id="snippetDescription">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeSnippetModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="eventModalTitle">Nuevo Evento</h2>
+                <button class="modal-close" onclick="closeEventModal()">×</button>
+            </div>
+            <form onsubmit="saveEvent(event)">
+                <input type="hidden" id="eventId">
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-input" id="eventTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" id="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora</label>
+                    <input type="time" class="form-input" id="eventTime" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-textarea" id="eventDescription"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEventModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Python Instructions Modal -->
+    <div class="modal" id="pythonInstructionsModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2 class="modal-title">🐍 Instrucciones para Ejecutar el Asistente Python</h2>
+                <button class="modal-close" onclick="closePythonInstructions()">×</button>
+            </div>
+            <div style="line-height: 1.8;">
+                <h3 style="margin-top: 20px; margin-bottom: 12px; color: var(--accent-primary);">📍 Paso 1: Ubicación del Archivo</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                    Asegúrate de que tu archivo <code style="background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">python-assistant.py</code> 
+                    esté en el directorio donde vas a ejecutar el comando.
+                </p>
+
+                <h3 style="margin-top: 20px; margin-bottom: 12px; color: var(--accent-primary);">💻 Paso 2: Ejecutar en Windows</h3>
+                <div style="background: var(--bg-tertiary); padding: 16px; border-radius: 8px; margin-bottom: 16px; font-family: var(--font-mono);">
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">Abre CMD o PowerShell y ejecuta:</div>
+                    <code style="color: var(--accent-primary); font-size: 14px;">python python-assistant.py</code>
+                    <br><br>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">O si tienes Python 3 específicamente:</div>
+                    <code style="color: var(--accent-primary); font-size: 14px;">python3 python-assistant.py</code>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 12px; color: var(--accent-primary);">🍎 Paso 3: Ejecutar en Mac/Linux</h3>
+                <div style="background: var(--bg-tertiary); padding: 16px; border-radius: 8px; margin-bottom: 16px; font-family: var(--font-mono);">
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">Abre Terminal y ejecuta:</div>
+                    <code style="color: var(--accent-primary); font-size: 14px;">python3 python-assistant.py</code>
+                    <br><br>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px;">Si necesitas permisos de ejecución:</div>
+                    <code style="color: var(--accent-primary); font-size: 14px;">chmod +x python-assistant.py</code><br>
+                    <code style="color: var(--accent-primary); font-size: 14px;">./python-assistant.py</code>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 12px; color: var(--accent-primary);">📦 Paso 4: Instalar Dependencias</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 12px;">
+                    Si tu asistente requiere bibliotecas adicionales, instálalas con:
+                </p>
+                <div style="background: var(--bg-tertiary); padding: 16px; border-radius: 8px; margin-bottom: 16px; font-family: var(--font-mono);">
+                    <code style="color: var(--accent-primary); font-size: 14px;">pip install -r requirements.txt</code>
+                    <br><br>
+                    <div style="color: var(--text-secondary); font-size: 12px;">O instala paquetes individuales:</div>
+                    <code style="color: var(--accent-primary); font-size: 14px;">pip install nombre_paquete</code>
+                </div>
+
+                <h3 style="margin-top: 20px; margin-bottom: 12px; color: var(--accent-primary);">⚠️ Solución de Problemas</h3>
+                <ul style="color: var(--text-secondary); line-height: 2; padding-left: 20px;">
+                    <li>Si "python" no se reconoce, verifica que Python esté en tu PATH</li>
+                    <li>Prueba con <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px;">python3</code> en lugar de <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px;">python</code></li>
+                    <li>Asegúrate de tener Python 3.7+ instalado: <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px;">python --version</code></li>
+                    <li>Verifica que el archivo tenga la extensión correcta <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px;">.py</code></li>
+                </ul>
+
+                <div style="background: rgba(102, 126, 234, 0.1); border-left: 4px solid var(--accent-primary); padding: 16px; border-radius: 4px; margin-top: 20px;">
+                    <strong style="color: var(--accent-primary);">💡 Consejo:</strong>
+                    <p style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0;">
+                        Para una mejor experiencia, considera usar un entorno virtual de Python (venv) para aislar las dependencias de tu proyecto.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closePythonInstructions()">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="userModalTitle">Nuevo Usuario</h2>
+                <button class="modal-close" onclick="closeUserModal()">×</button>
+            </div>
+            <form onsubmit="saveUser(event)">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" class="form-input" id="userFullName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" class="form-input" id="userUsername" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" class="form-input" id="userPassword" required minlength="6">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="noteModalTitle">Nueva Nota</h2>
+                <button class="modal-close" onclick="closeNoteModal()">×</button>
+            </div>
+            <form onsubmit="saveNote(event)">
+                <input type="hidden" id="noteId">
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-input" id="noteTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contenido</label>
+                    <textarea class="form-textarea" id="noteContent" style="min-height: 300px;" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeNoteModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA STRUCTURE ====================
+        let appData = {
+            users: [
+                {
+                    id: 1,
+                    username: "admin",
+                    password: "admin123",
+                    fullName: "Administrador",
+                    tasks: [],
+                    snippets: [],
+                    calendar: [],
+                    notes: [],
+                    chatHistory: []
+                }
+            ],
+            currentUser: null
+        };
+
+        let currentView = 'dashboard';
+        let editingTaskId = null;
+        let editingSnippetId = null;
+        let editingEventId = null;
+        let editingNoteId = null;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            checkSession();
+        });
+
+        function checkSession() {
+            // Check if there's a current user session
+            if (appData.currentUser === null) {
+                showLogin();
+            } else {
+                initializeApp();
+            }
+        }
+
+        function initializeApp() {
+            // Show app container
+            document.getElementById('appContainer').style.display = 'flex';
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerScreen').classList.add('hidden');
+            
+            // Update user info in sidebar
+            updateUserInfo();
+            
+            // Check for high priority tasks and show notification
+            checkHighPriorityTasks();
+            
+            // Update all views
+            updateDashboard();
+            renderTasks();
+            renderSnippets();
+            renderCalendar();
+            renderNotes();
+            renderUsers();
+            loadChatHistory();
+            
+            // Show welcome back message
+            const user = getCurrentUser();
+            console.log(`👋 Bienvenido de vuelta, ${user.fullName}!`);
+        }
+
+        function updateUserInfo() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.fullName;
+                document.getElementById('sidebarUserName').textContent = user.fullName;
+                document.getElementById('sidebarUsername').textContent = '@' + user.username;
+            }
+        }
+
+        function getCurrentUser() {
+            return appData.users.find(u => u.id === appData.currentUser);
+        }
+
+        function getCurrentUserData() {
+            const user = getCurrentUser();
+            return user || { tasks: [], snippets: [], calendar: [], notes: [], chatHistory: [] };
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function showLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('registerScreen').classList.add('hidden');
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('registerScreen').classList.remove('hidden');
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerError').classList.add('hidden');
+            document.getElementById('registerSuccess').classList.add('hidden');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = appData.users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                appData.currentUser = user.id;
+                initializeApp();
+            } else {
+                const errorEl = document.getElementById('loginError');
+                errorEl.textContent = 'Usuario o contraseña incorrectos';
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('registerFullName').value;
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            const errorEl = document.getElementById('registerError');
+            const successEl = document.getElementById('registerSuccess');
+            
+            // Validate password match
+            if (password !== confirmPassword) {
+                errorEl.textContent = 'Las contraseñas no coinciden';
+                errorEl.classList.remove('hidden');
+                successEl.classList.add('hidden');
+                return;
+            }
+            
+            // Check if username already exists
+            if (appData.users.some(u => u.username === username)) {
+                errorEl.textContent = 'El usuario ya existe';
+                errorEl.classList.remove('hidden');
+                successEl.classList.add('hidden');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                password: password,
+                fullName: fullName,
+                tasks: [],
+                snippets: [],
+                calendar: [],
+                notes: [],
+                chatHistory: []
+            };
+            
+            appData.users.push(newUser);
+            
+            // Show success message
+            errorEl.classList.add('hidden');
+            successEl.textContent = '¡Cuenta creada exitosamente! Redirigiendo al login...';
+            successEl.classList.remove('hidden');
+            
+            // Clear form
+            document.getElementById('registerFullName').value = '';
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerConfirmPassword').value = '';
+            
+            // Redirect to login after 2 seconds
+            setTimeout(() => {
+                showLogin();
+                document.getElementById('loginUsername').value = username;
+            }, 2000);
+        }
+
+        function handleLogout() {
+            if (confirm('¿Estás seguro de cerrar sesión?')) {
+                appData.currentUser = null;
+                currentView = 'dashboard';
+                showLogin();
+            }
+        }
+
+        // ==================== NOTIFICATIONS ====================
+        function checkHighPriorityTasks() {
+            const userData = getCurrentUserData();
+            const highPriorityTasks = userData.tasks.filter(t => t.priority === 'alta' && t.status !== 'completed');
+            
+            // Update badge in sidebar
+            const badge = document.getElementById('tasksBadge');
+            if (highPriorityTasks.length > 0) {
+                badge.textContent = highPriorityTasks.length;
+                badge.style.display = 'inline-block';
+                
+                showNotification(
+                    '¡Atención! Tareas de Alta Prioridad',
+                    `Tienes ${highPriorityTasks.length} tarea${highPriorityTasks.length > 1 ? 's' : ''} de prioridad alta pendiente${highPriorityTasks.length > 1 ? 's' : ''}`
+                );
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function showNotification(title, message) {
+            const banner = document.getElementById('notificationBanner');
+            document.getElementById('notificationTitle').textContent = title;
+            document.getElementById('notificationMessage').textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function closeNotification() {
+            document.getElementById('notificationBanner').classList.add('hidden');
+        }
+
+        // Quick action functions from dashboard
+        function showNewTaskFromDashboard() {
+            navigateTo('tasks');
+            setTimeout(() => openTaskModal(), 300);
+        }
+
+        function showNewSnippetFromDashboard() {
+            navigateTo('snippets');
+            setTimeout(() => openSnippetModal(), 300);
+        }
+
+        function showNewEventFromDashboard() {
+            navigateTo('calendar');
+            setTimeout(() => openEventModal(), 300);
+        }
+
+        function showNewNoteFromDashboard() {
+            navigateTo('notes');
+            setTimeout(() => openNoteModal(), 300);
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(view) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Show selected view
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            document.getElementById(`view-${view}`).classList.add('fade-in');
+
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and activate the correct nav link
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.getAttribute('onclick')?.includes(`navigateTo('${view}')`)) {
+                    link.classList.add('active');
+                }
+            });
+
+            currentView = view;
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // ==================== DASHBOARD ====================
+        function updateDashboard() {
+            const userData = getCurrentUserData();
+            const pendingTasks = userData.tasks.filter(t => t.status !== 'completed').length;
+            const upcomingEvents = userData.calendar.filter(e => !e.completed).length;
+            const highPriorityTasks = userData.tasks.filter(t => t.priority === 'alta' && t.status !== 'completed').length;
+
+            document.getElementById('widget-tasks').textContent = pendingTasks;
+            document.getElementById('widget-snippets').textContent = userData.snippets.length;
+            document.getElementById('widget-events').textContent = upcomingEvents;
+            document.getElementById('widget-notes').textContent = userData.notes.length;
+            
+            // Show/hide high priority alert in dashboard
+            const alertBox = document.getElementById('highPriorityAlert');
+            if (alertBox) {
+                if (highPriorityTasks > 0) {
+                    alertBox.style.display = 'block';
+                    document.getElementById('highPriorityMessage').textContent = 
+                        `Tienes ${highPriorityTasks} tarea${highPriorityTasks > 1 ? 's' : ''} urgente${highPriorityTasks > 1 ? 's' : ''} que requiere${highPriorityTasks > 1 ? 'n' : ''} tu atención`;
+                } else {
+                    alertBox.style.display = 'none';
+                }
+            }
+        }
+
+        // ==================== TASKS ====================
+        function renderTasks() {
+            const userData = getCurrentUserData();
+            const kanbanBoard = document.getElementById('kanbanBoard');
+            
+            // Show empty state if no tasks
+            if (userData.tasks.length === 0) {
+                kanbanBoard.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">✓</div>
+                        <div class="empty-state-title">No hay tareas aún</div>
+                        <div class="empty-state-description">
+                            Comienza a organizar tu trabajo creando tu primera tarea. Usa el sistema Kanban para gestionar tu flujo de trabajo.
+                        </div>
+                        <button class="btn btn-primary" onclick="openTaskModal()">+ Crear Primera Tarea</button>
+                    </div>
+                `;
+                updateDashboard();
+                return;
+            }
+
+            const columns = {
+                'todo': { title: 'Por Hacer', tasks: [] },
+                'inprogress': { title: 'En Progreso', tasks: [] },
+                'completed': { title: 'Completadas', tasks: [] }
+            };
+
+            // Group tasks by status
+            userData.tasks.forEach(task => {
+                if (columns[task.status]) {
+                    columns[task.status].tasks.push(task);
+                }
+            });
+
+            // Render columns
+            kanbanBoard.innerHTML = '';
+            Object.keys(columns).forEach(status => {
+                const column = columns[status];
+                const columnHTML = `
+                    <div class="kanban-column">
+                        <div class="kanban-header">
+                            <span class="kanban-title">${column.title}</span>
+                            <span class="kanban-count">${column.tasks.length}</span>
+                        </div>
+                        ${column.tasks.map(task => `
+                            <div class="task-card priority-${task.priority}">
+                                <div class="task-header">
+                                    <div>
+                                        <div class="task-title">${task.title}</div>
+                                    </div>
+                                </div>
+                                <div class="task-description">${task.description}</div>
+                                <div class="task-footer">
+                                    <span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                                    <span>${task.date}</span>
+                                </div>
+                                <div style="margin-top: 12px; display: flex; gap: 8px;">
+                                    <button class="btn btn-secondary btn-small" onclick="editTask(${task.id})">Editar</button>
+                                    <button class="btn btn-danger btn-small" onclick="deleteTask(${task.id})">Eliminar</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                kanbanBoard.innerHTML += columnHTML;
+            });
+
+            updateDashboard();
+        }
+
+        function openTaskModal(taskId = null) {
+            const modal = document.getElementById('taskModal');
+            const title = document.getElementById('taskModalTitle');
+            
+            if (taskId) {
+                const task = userData.tasks.find(t => t.id === taskId);
+                title.textContent = 'Editar Tarea';
+                document.getElementById('taskId').value = task.id;
+                document.getElementById('taskTitle').value = task.title;
+                document.getElementById('taskDescription').value = task.description;
+                document.getElementById('taskPriority').value = task.priority;
+                document.getElementById('taskStatus').value = task.status;
+                document.getElementById('taskDate').value = task.date;
+                editingTaskId = taskId;
+            } else {
+                title.textContent = 'Nueva Tarea';
+                document.getElementById('taskId').value = '';
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDescription').value = '';
+                document.getElementById('taskPriority').value = 'media';
+                document.getElementById('taskStatus').value = 'todo';
+                document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
+                editingTaskId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            editingTaskId = null;
+        }
+
+        function saveTask(event) {
+            event.preventDefault();
+            const userData = getCurrentUserData();
+            
+            const task = {
+                id: editingTaskId || Date.now(),
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                priority: document.getElementById('taskPriority').value,
+                status: document.getElementById('taskStatus').value,
+                date: document.getElementById('taskDate').value
+            };
+
+            if (editingTaskId) {
+                const index = userData.tasks.findIndex(t => t.id === editingTaskId);
+                userData.tasks[index] = task;
+            } else {
+                userData.tasks.push(task);
+                
+                // Show notification if high priority
+                if (task.priority === 'alta') {
+                    showNotification(
+                        '¡Tarea de Alta Prioridad Agregada!',
+                        `"${task.title}" se agregó a tus tareas urgentes`
+                    );
+                }
+            }
+
+            renderTasks();
+            checkHighPriorityTasks();
+            closeTaskModal();
+        }
+
+        function editTask(id) {
+            const userData = getCurrentUserData();
+            const task = userData.tasks.find(t => t.id === id);
+            if (task) {
+                openTaskModal(id);
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('¿Estás seguro de eliminar esta tarea?')) {
+                const userData = getCurrentUserData();
+                userData.tasks = userData.tasks.filter(t => t.id !== id);
+                renderTasks();
+                checkHighPriorityTasks();
+            }
+        }
+
+        function openTaskModal(taskId = null) {
+            const modal = document.getElementById('taskModal');
+            const title = document.getElementById('taskModalTitle');
+            
+            if (taskId) {
+                const userData = getCurrentUserData();
+                const task = userData.tasks.find(t => t.id === taskId);
+                title.textContent = 'Editar Tarea';
+                document.getElementById('taskId').value = task.id;
+                document.getElementById('taskTitle').value = task.title;
+                document.getElementById('taskDescription').value = task.description;
+                document.getElementById('taskPriority').value = task.priority;
+                document.getElementById('taskStatus').value = task.status;
+                document.getElementById('taskDate').value = task.date;
+                editingTaskId = taskId;
+            } else {
+                title.textContent = 'Nueva Tarea';
+                document.getElementById('taskId').value = '';
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDescription').value = '';
+                document.getElementById('taskPriority').value = 'media';
+                document.getElementById('taskStatus').value = 'todo';
+                document.getElementById('taskDate').value = new Date().toISOString().split('T')[0];
+                editingTaskId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        // ==================== SNIPPETS ====================
+        function renderSnippets() {
+            const userData = getCurrentUserData();
+            const snippetList = document.getElementById('snippetList');
+            const searchTerm = document.getElementById('snippetSearch')?.value.toLowerCase() || '';
+            
+            let filteredSnippets = userData.snippets;
+            if (searchTerm) {
+                filteredSnippets = userData.snippets.filter(s => 
+                    s.title.toLowerCase().includes(searchTerm) || 
+                    s.language.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Show empty state if no snippets
+            if (filteredSnippets.length === 0 && userData.snippets.length === 0) {
+                snippetList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">{ }</div>
+                        <div class="empty-state-title">No hay snippets guardados</div>
+                        <div class="empty-state-description">
+                            Guarda tus fragmentos de código favoritos para acceder rápidamente a ellos cuando los necesites.
+                        </div>
+                        <button class="btn btn-primary" onclick="openSnippetModal()">+ Crear Primer Snippet</button>
+                    </div>
+                `;
+                updateDashboard();
+                return;
+            }
+
+            if (filteredSnippets.length === 0) {
+                snippetList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-title">No se encontraron snippets</div>
+                        <div class="empty-state-description">
+                            No hay snippets que coincidan con tu búsqueda.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            snippetList.innerHTML = filteredSnippets.map(snippet => `
+                <div class="snippet-card">
+                    <div class="snippet-header">
+                        <div class="snippet-title">${snippet.title}</div>
+                        <div class="snippet-language">${snippet.language}</div>
+                    </div>
+                    <div class="snippet-description">${snippet.description}</div>
+                    <div class="snippet-code">${escapeHtml(snippet.code)}</div>
+                    <div class="snippet-actions">
+                        <button class="btn btn-primary btn-small" onclick="copySnippet(${snippet.id})">📋 Copiar</button>
+                        <button class="btn btn-secondary btn-small" onclick="editSnippet(${snippet.id})">Editar</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteSnippet(${snippet.id})">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateDashboard();
+        }
+
+        function filterSnippets() {
+            renderSnippets();
+        }
+
+        function openSnippetModal(snippetId = null) {
+            const modal = document.getElementById('snippetModal');
+            const title = document.getElementById('snippetModalTitle');
+            
+            if (snippetId) {
+                const snippet = userData.snippets.find(s => s.id === snippetId);
+                title.textContent = 'Editar Snippet';
+                document.getElementById('snippetId').value = snippet.id;
+                document.getElementById('snippetTitle').value = snippet.title;
+                document.getElementById('snippetLanguage').value = snippet.language;
+                document.getElementById('snippetCode').value = snippet.code;
+                document.getElementById('snippetDescription').value = snippet.description;
+                editingSnippetId = snippetId;
+            } else {
+                title.textContent = 'Nuevo Snippet';
+                document.getElementById('snippetId').value = '';
+                document.getElementById('snippetTitle').value = '';
+                document.getElementById('snippetLanguage').value = 'JavaScript';
+                document.getElementById('snippetCode').value = '';
+                document.getElementById('snippetDescription').value = '';
+                editingSnippetId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeSnippetModal() {
+            document.getElementById('snippetModal').classList.remove('active');
+            editingSnippetId = null;
+        }
+
+        function saveSnippet(event) {
+            event.preventDefault();
+            const userData = getCurrentUserData();
+            
+            const snippet = {
+                id: editingSnippetId || Date.now(),
+                title: document.getElementById('snippetTitle').value,
+                language: document.getElementById('snippetLanguage').value,
+                code: document.getElementById('snippetCode').value,
+                description: document.getElementById('snippetDescription').value
+            };
+
+            if (editingSnippetId) {
+                const index = userData.snippets.findIndex(s => s.id === editingSnippetId);
+                userData.snippets[index] = snippet;
+            } else {
+                userData.snippets.push(snippet);
+            }
+
+            renderSnippets();
+            closeSnippetModal();
+        }
+
+        function openSnippetModal(snippetId = null) {
+            const modal = document.getElementById('snippetModal');
+            const title = document.getElementById('snippetModalTitle');
+            
+            if (snippetId) {
+                const userData = getCurrentUserData();
+                const snippet = userData.snippets.find(s => s.id === snippetId);
+                title.textContent = 'Editar Snippet';
+                document.getElementById('snippetId').value = snippet.id;
+                document.getElementById('snippetTitle').value = snippet.title;
+                document.getElementById('snippetLanguage').value = snippet.language;
+                document.getElementById('snippetCode').value = snippet.code;
+                document.getElementById('snippetDescription').value = snippet.description;
+                editingSnippetId = snippetId;
+            } else {
+                title.textContent = 'Nuevo Snippet';
+                document.getElementById('snippetId').value = '';
+                document.getElementById('snippetTitle').value = '';
+                document.getElementById('snippetLanguage').value = 'JavaScript';
+                document.getElementById('snippetCode').value = '';
+                document.getElementById('snippetDescription').value = '';
+                editingSnippetId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function editSnippet(id) {
+            openSnippetModal(id);
+        }
+
+        function deleteSnippet(id) {
+            if (confirm('¿Estás seguro de eliminar este snippet?')) {
+                const userData = getCurrentUserData();
+                userData.snippets = userData.snippets.filter(s => s.id !== id);
+                renderSnippets();
+            }
+        }
+
+        function copySnippet(id) {
+            const userData = getCurrentUserData();
+            const snippet = userData.snippets.find(s => s.id === id);
+            navigator.clipboard.writeText(snippet.code).then(() => {
+                alert('¡Código copiado al portapapeles!');
+            });
+        }
+
+        // ==================== CALENDAR ====================
+        function renderCalendar() {
+            const userData = getCurrentUserData();
+            const calendarGrid = document.getElementById('calendarGrid');
+            const eventList = document.getElementById('eventList');
+            
+            // Simple calendar grid (31 days)
+            const daysOfWeek = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+            let calendarHTML = daysOfWeek.map(day => 
+                `<div class="calendar-day" style="font-weight: bold; cursor: default;">${day}</div>`
+            ).join('');
+            
+            const today = 25; // October 25, 2025
+            for (let i = 1; i <= 31; i++) {
+                const hasEvent = userData.calendar.some(e => {
+                    const eventDay = parseInt(e.date.split('-')[2]);
+                    return eventDay === i;
+                });
+                const isToday = i === today;
+                const classes = `calendar-day ${hasEvent ? 'has-event' : ''} ${isToday ? 'today' : ''}`;
+                calendarHTML += `<div class="${classes}">${i}</div>`;
+            }
+            
+            calendarGrid.innerHTML = calendarHTML;
+
+            // Render event list
+            if (userData.calendar.length === 0) {
+                eventList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon" style="font-size: 48px;">📅</div>
+                        <div class="empty-state-title" style="font-size: 16px;">Sin eventos</div>
+                        <div class="empty-state-description" style="font-size: 13px;">
+                            Agrega eventos y recordatorios para organizar tu tiempo.
+                        </div>
+                        <button class="btn btn-primary btn-small" onclick="openEventModal()">+ Nuevo Evento</button>
+                    </div>
+                `;
+                updateDashboard();
+                return;
+            }
+
+            const sortedEvents = [...userData.calendar].sort((a, b) => 
+                new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time)
+            );
+
+            eventList.innerHTML = sortedEvents.map(event => `
+                <div class="event-item ${event.completed ? 'completed' : ''}">
+                    <div class="event-title">${event.title}</div>
+                    <div class="event-time">📅 ${event.date} a las ${event.time}</div>
+                    <div class="event-time">${event.description}</div>
+                    <div style="margin-top: 12px; display: flex; gap: 8px;">
+                        <button class="btn btn-secondary btn-small" onclick="toggleEventComplete(${event.id})">
+                            ${event.completed ? '↩ Reactivar' : '✓ Completar'}
+                        </button>
+                        <button class="btn btn-secondary btn-small" onclick="editEvent(${event.id})">Editar</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteEvent(${event.id})">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateDashboard();
+        }
+
+        function openEventModal(eventId = null) {
+            const modal = document.getElementById('eventModal');
+            const title = document.getElementById('eventModalTitle');
+            
+            if (eventId) {
+                const event = userData.calendar.find(e => e.id === eventId);
+                title.textContent = 'Editar Evento';
+                document.getElementById('eventId').value = event.id;
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventDate').value = event.date;
+                document.getElementById('eventTime').value = event.time;
+                document.getElementById('eventDescription').value = event.description;
+                editingEventId = eventId;
+            } else {
+                title.textContent = 'Nuevo Evento';
+                document.getElementById('eventId').value = '';
+                document.getElementById('eventTitle').value = '';
+                document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('eventTime').value = '10:00';
+                document.getElementById('eventDescription').value = '';
+                editingEventId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.remove('active');
+            editingEventId = null;
+        }
+
+        function saveEvent(event) {
+            event.preventDefault();
+            const userData = getCurrentUserData();
+            
+            const eventData = {
+                id: editingEventId || Date.now(),
+                title: document.getElementById('eventTitle').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                description: document.getElementById('eventDescription').value,
+                completed: false
+            };
+
+            if (editingEventId) {
+                const index = userData.calendar.findIndex(e => e.id === editingEventId);
+                eventData.completed = userData.calendar[index].completed;
+                userData.calendar[index] = eventData;
+            } else {
+                userData.calendar.push(eventData);
+            }
+
+            renderCalendar();
+            closeEventModal();
+        }
+
+        function openEventModal(eventId = null) {
+            const modal = document.getElementById('eventModal');
+            const title = document.getElementById('eventModalTitle');
+            
+            if (eventId) {
+                const userData = getCurrentUserData();
+                const event = userData.calendar.find(e => e.id === eventId);
+                title.textContent = 'Editar Evento';
+                document.getElementById('eventId').value = event.id;
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventDate').value = event.date;
+                document.getElementById('eventTime').value = event.time;
+                document.getElementById('eventDescription').value = event.description;
+                editingEventId = eventId;
+            } else {
+                title.textContent = 'Nuevo Evento';
+                document.getElementById('eventId').value = '';
+                document.getElementById('eventTitle').value = '';
+                document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('eventTime').value = '10:00';
+                document.getElementById('eventDescription').value = '';
+                editingEventId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function editEvent(id) {
+            openEventModal(id);
+        }
+
+        function deleteEvent(id) {
+            if (confirm('¿Estás seguro de eliminar este evento?')) {
+                const userData = getCurrentUserData();
+                userData.calendar = userData.calendar.filter(e => e.id !== id);
+                renderCalendar();
+            }
+        }
+
+        function toggleEventComplete(id) {
+            const userData = getCurrentUserData();
+            const event = userData.calendar.find(e => e.id === id);
+            event.completed = !event.completed;
+            renderCalendar();
+        }
+
+        // ==================== NOTES ====================
+        function renderNotes() {
+            const userData = getCurrentUserData();
+            const notesList = document.getElementById('notesList');
+            const searchTerm = document.getElementById('noteSearch')?.value.toLowerCase() || '';
+            
+            let filteredNotes = userData.notes;
+            if (searchTerm) {
+                filteredNotes = userData.notes.filter(n => 
+                    n.title.toLowerCase().includes(searchTerm) || 
+                    n.content.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Show empty state if no notes
+            if (filteredNotes.length === 0 && userData.notes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">📝</div>
+                        <div class="empty-state-title">No hay notas guardadas</div>
+                        <div class="empty-state-description">
+                            Captura tus ideas, pensamientos y recordatorios importantes en notas rápidas.
+                        </div>
+                        <button class="btn btn-primary" onclick="openNoteModal()">+ Crear Primera Nota</button>
+                    </div>
+                `;
+                updateDashboard();
+                return;
+            }
+
+            if (filteredNotes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state-title">No se encontraron notas</div>
+                        <div class="empty-state-description">
+                            No hay notas que coincidan con tu búsqueda.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            notesList.innerHTML = filteredNotes.map(note => `
+                <div class="note-card" onclick="editNote(${note.id})">
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-preview">${note.content}</div>
+                    <div class="note-date">📅 ${note.date}</div>
+                    <div style="margin-top: 12px; display: flex; gap: 8px;" onclick="event.stopPropagation();">
+                        <button class="btn btn-secondary btn-small" onclick="editNote(${note.id})">Editar</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteNote(${note.id})">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            updateDashboard();
+        }
+
+        function filterNotes() {
+            renderNotes();
+        }
+
+        function openNoteModal(noteId = null) {
+            const modal = document.getElementById('noteModal');
+            const title = document.getElementById('noteModalTitle');
+            
+            if (noteId) {
+                const note = userData.notes.find(n => n.id === noteId);
+                title.textContent = 'Editar Nota';
+                document.getElementById('noteId').value = note.id;
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                editingNoteId = noteId;
+            } else {
+                title.textContent = 'Nueva Nota';
+                document.getElementById('noteId').value = '';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                editingNoteId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').classList.remove('active');
+            editingNoteId = null;
+        }
+
+        function saveNote(event) {
+            event.preventDefault();
+            const userData = getCurrentUserData();
+            
+            const note = {
+                id: editingNoteId || Date.now(),
+                title: document.getElementById('noteTitle').value,
+                content: document.getElementById('noteContent').value,
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            if (editingNoteId) {
+                const index = userData.notes.findIndex(n => n.id === editingNoteId);
+                userData.notes[index] = note;
+            } else {
+                userData.notes.push(note);
+            }
+
+            renderNotes();
+            closeNoteModal();
+        }
+
+        function openNoteModal(noteId = null) {
+            const modal = document.getElementById('noteModal');
+            const title = document.getElementById('noteModalTitle');
+            
+            if (noteId) {
+                const userData = getCurrentUserData();
+                const note = userData.notes.find(n => n.id === noteId);
+                title.textContent = 'Editar Nota';
+                document.getElementById('noteId').value = note.id;
+                document.getElementById('noteTitle').value = note.title;
+                document.getElementById('noteContent').value = note.content;
+                editingNoteId = noteId;
+            } else {
+                title.textContent = 'Nueva Nota';
+                document.getElementById('noteId').value = '';
+                document.getElementById('noteTitle').value = '';
+                document.getElementById('noteContent').value = '';
+                editingNoteId = null;
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function editNote(id) {
+            openNoteModal(id);
+        }
+
+        function deleteNote(id) {
+            if (confirm('¿Estás seguro de eliminar esta nota?')) {
+                const userData = getCurrentUserData();
+                userData.notes = userData.notes.filter(n => n.id !== id);
+                renderNotes();
+            }
+        }
+
+        // ==================== ASSISTANT ====================
+        function loadChatHistory() {
+            const userData = getCurrentUserData();
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // Keep only the welcome message, then load history
+            const welcomeMsg = chatMessages.querySelector('.chat-message');
+            chatMessages.innerHTML = '';
+            if (welcomeMsg) {
+                chatMessages.appendChild(welcomeMsg);
+            }
+            
+            // Load saved history
+            userData.chatHistory.forEach(msg => {
+                addChatMessage(msg.message, msg.sender, false);
+            });
+        }
+
+        function clearChat() {
+            if (confirm('¿Limpiar todo el historial de chat?')) {
+                const userData = getCurrentUserData();
+                userData.chatHistory = [];
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = `
+                    <div class="chat-message">
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            ¡Chat limpiado! Puedo ayudarte con tus tareas, snippets, calendario y más. Escribe "ayuda" para ver todos los comandos.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function quickCommand(command) {
+            document.getElementById('chatInput').value = command;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addChatMessage(message, 'user');
+            input.value = '';
+
+            // Show typing indicator
+            const typingId = addTypingIndicator();
+
+            // Generate AI response
+            setTimeout(() => {
+                removeTypingIndicator(typingId);
+                const response = generateAIResponse(message);
+                addChatMessage(response, 'assistant');
+            }, 600);
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            const id = 'typing-' + Date.now();
+            typingDiv.id = id;
+            typingDiv.className = 'chat-message';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content" style="opacity: 0.6;">Escribiendo...</div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function addChatMessage(message, sender, save = true) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${sender}`;
+            
+            const avatar = sender === 'user' ? '👤' : '🤖';
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            if (save) {
+                const userData = getCurrentUserData();
+                userData.chatHistory.push({ message, sender, timestamp: new Date() });
+            }
+        }
+
+        // ==================== USER MANAGEMENT ====================
+        function renderUsers() {
+            const userList = document.getElementById('userList');
+            
+            if (!userList) return; // Not in users view
+            
+            // Update stats
+            const totalTasks = appData.users.reduce((sum, u) => sum + u.tasks.length, 0);
+            const totalSnippets = appData.users.reduce((sum, u) => sum + u.snippets.length, 0);
+            
+            document.getElementById('widget-total-users').textContent = appData.users.length;
+            document.getElementById('widget-all-tasks').textContent = totalTasks;
+            document.getElementById('widget-all-snippets').textContent = totalSnippets;
+            
+            // Render user cards
+            userList.innerHTML = appData.users.map(user => {
+                const isCurrent = user.id === appData.currentUser;
+                return `
+                    <div class="user-card" style="${isCurrent ? 'border: 2px solid var(--accent-primary);' : ''}">
+                        <div class="user-info">
+                            <h3>${user.fullName} ${isCurrent ? '(Tú)' : ''}</h3>
+                            <div class="user-stats">@${user.username}</div>
+                            <div class="user-stats">
+                                📋 ${user.tasks.length} tareas • 
+                                { } ${user.snippets.length} snippets • 
+                                📅 ${user.calendar.length} eventos • 
+                                📝 ${user.notes.length} notas
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary btn-small" onclick="viewUserProfile(${user.id})">
+                                👁️ Ver Perfil
+                            </button>
+                            ${!isCurrent ? `
+                                <button class="btn btn-danger btn-small" onclick="deleteUser(${user.id})">
+                                    🗑️ Eliminar
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openUserModal() {
+            const modal = document.getElementById('userModal');
+            const title = document.getElementById('userModalTitle');
+            
+            title.textContent = 'Nuevo Usuario';
+            document.getElementById('userId').value = '';
+            document.getElementById('userFullName').value = '';
+            document.getElementById('userUsername').value = '';
+            document.getElementById('userPassword').value = '';
+            
+            modal.classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        function saveUser(event) {
+            event.preventDefault();
+            
+            const fullName = document.getElementById('userFullName').value;
+            const username = document.getElementById('userUsername').value;
+            const password = document.getElementById('userPassword').value;
+            
+            // Check if username already exists
+            if (appData.users.some(u => u.username === username)) {
+                alert('El nombre de usuario ya existe. Por favor elige otro.');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                password: password,
+                fullName: fullName,
+                tasks: [],
+                snippets: [],
+                calendar: [],
+                notes: [],
+                chatHistory: []
+            };
+            
+            appData.users.push(newUser);
+            renderUsers();
+            closeUserModal();
+            alert(`Usuario "${fullName}" creado exitosamente!`);
+        }
+
+        function viewUserProfile(userId) {
+            const user = appData.users.find(u => u.id === userId);
+            if (!user) return;
+            
+            const completedTasks = user.tasks.filter(t => t.status === 'completed').length;
+            const pendingTasks = user.tasks.length - completedTasks;
+            const urgentTasks = user.tasks.filter(t => t.priority === 'alta' && t.status !== 'completed').length;
+            
+            alert(`👤 Perfil de ${user.fullName}\n\nUsuario: @${user.username}\n\n📋 Tareas:\n  • Total: ${user.tasks.length}\n  • Pendientes: ${pendingTasks}\n  • Completadas: ${completedTasks}\n  • Urgentes: ${urgentTasks}\n\n{ } Snippets: ${user.snippets.length}\n📅 Eventos: ${user.calendar.length}\n📝 Notas: ${user.notes.length}`);
+        }
+
+        function deleteUser(userId) {
+            const user = appData.users.find(u => u.id === userId);
+            if (!user) return;
+            
+            if (confirm(`¿Estás seguro de eliminar al usuario "${user.fullName}"?\n\nSe eliminarán todas sus tareas, snippets, eventos y notas. Esta acción no se puede deshacer.`)) {
+                appData.users = appData.users.filter(u => u.id !== userId);
+                renderUsers();
+                alert('Usuario eliminado correctamente.');
+            }
+        }
+
+        function openPythonInstructions() {
+            // Simulate opening the Python assistant
+            // In a real scenario, this would trigger a local execution or open a new window
+            showPythonInstructions();
+        }
+
+        function showPythonInstructions() {
+            document.getElementById('pythonInstructionsModal').classList.add('active');
+        }
+
+        function closePythonInstructions() {
+            document.getElementById('pythonInstructionsModal').classList.remove('active');
+        }
+
+        function generateAIResponse(message) {
+            const userData = getCurrentUserData();
+            const user = getCurrentUser();
+            const lowerMessage = message.toLowerCase();
+
+            // ========== TASKS COMMANDS ==========
+            if (lowerMessage.includes('cuántas tareas') || lowerMessage.includes('cuantas tareas') || 
+                lowerMessage.includes('tengo tareas') || lowerMessage.includes('mis tareas')) {
+                const total = userData.tasks.length;
+                const pending = userData.tasks.filter(t => t.status !== 'completed').length;
+                const inProgress = userData.tasks.filter(t => t.status === 'inprogress').length;
+                const completed = userData.tasks.filter(t => t.status === 'completed').length;
+                
+                if (total === 0) return '📋 No tienes tareas aún. ¡Es un buen momento para crear una!';
+                
+                return `📋 **Resumen de Tareas:**\n• Total: ${total} tareas\n• Por hacer: ${pending - inProgress}\n• En progreso: ${inProgress}\n• Completadas: ${completed}`;
+            }
+
+            if (lowerMessage.includes('tareas pendientes') || lowerMessage.includes('por hacer')) {
+                const pending = userData.tasks.filter(t => t.status === 'todo');
+                if (pending.length === 0) return '✅ ¡Genial! No tienes tareas pendientes por hacer.';
+                
+                const taskList = pending.slice(0, 5).map(t => `• ${t.title} (${t.priority})`).join('\n');
+                return `📋 **Tareas Pendientes (${pending.length}):**\n${taskList}${pending.length > 5 ? '\n...y ' + (pending.length - 5) + ' más' : ''}`;
+            }
+
+            if (lowerMessage.includes('urgentes') || lowerMessage.includes('prioridad alta') || 
+                lowerMessage.includes('alta prioridad') || lowerMessage.includes('importantes')) {
+                const urgent = userData.tasks.filter(t => t.priority === 'alta' && t.status !== 'completed');
+                if (urgent.length === 0) return '🚀 ¡Excelente! No tienes tareas urgentes pendientes.';
+                
+                const taskList = urgent.map(t => `• ${t.title} - Vence: ${t.date}`).join('\n');
+                return `⚠️ **Tareas de Alta Prioridad (${urgent.length}):**\n${taskList}\n\n¡No olvides atenderlas pronto!`;
+            }
+
+            if (lowerMessage.includes('crear tarea') || lowerMessage.includes('nueva tarea') ||
+                lowerMessage.includes('agregar tarea') || lowerMessage.includes('añadir tarea')) {
+                return '📝 Para crear una tarea nueva, ve al módulo "Gestor de Tareas" y haz clic en "+ Nueva Tarea". Allí podrás establecer título, descripción, prioridad y fecha.';
+            }
+
+            if (lowerMessage.includes('completadas') || lowerMessage.includes('terminadas')) {
+                const completed = userData.tasks.filter(t => t.status === 'completed');
+                if (completed.length === 0) return '📊 Aún no has completado ninguna tarea. ¡Ánimo, puedes hacerlo!';
+                
+                const recent = completed.slice(-3).map(t => `• ${t.title}`).join('\n');
+                return `✅ **Has completado ${completed.length} tareas!**\n\nÚltimas 3:\n${recent}\n\n¡Excelente trabajo!`;
+            }
+
+            // ========== SNIPPETS COMMANDS ==========
+            if (lowerMessage.includes('snippets de') || lowerMessage.includes('código de') ||
+                lowerMessage.includes('codigo de')) {
+                const languages = ['javascript', 'python', 'java', 'html', 'css', 'php', 'ruby', 'go', 'rust', 'c++'];
+                const lang = languages.find(l => lowerMessage.includes(l));
+                
+                if (lang) {
+                    const filtered = userData.snippets.filter(s => s.language.toLowerCase() === lang);
+                    if (filtered.length === 0) return `📑 No tienes snippets de ${lang} guardados aún.`;
+                    
+                    const list = filtered.slice(0, 5).map(s => `• ${s.title}`).join('\n');
+                    return `📑 **Snippets de ${lang} (${filtered.length}):**\n${list}`;
+                }
+            }
+
+            if (lowerMessage.includes('cuántos snippets') || lowerMessage.includes('cuantos snippets') ||
+                lowerMessage.includes('mis snippets') || lowerMessage.includes('snippets')) {
+                if (userData.snippets.length === 0) return '📑 No tienes snippets guardados. ¡Empieza a guardar tu código favorito!';
+                
+                const byLanguage = {};
+                userData.snippets.forEach(s => {
+                    byLanguage[s.language] = (byLanguage[s.language] || 0) + 1;
+                });
+                
+                const langSummary = Object.entries(byLanguage).map(([lang, count]) => `• ${lang}: ${count}`).join('\n');
+                return `📑 **Tienes ${userData.snippets.length} snippets guardados:**\n${langSummary}`;
+            }
+
+            if (lowerMessage.includes('busca código') || lowerMessage.includes('buscar snippet')) {
+                return '🔍 Para buscar en tus snippets, ve al módulo "Code Snippets" y usa la barra de búsqueda para encontrar por título o lenguaje.';
+            }
+
+            // ========== CALENDAR COMMANDS ==========
+            if (lowerMessage.includes('eventos hoy') || lowerMessage.includes('hoy tengo')) {
+                const today = new Date().toISOString().split('T')[0];
+                const todayEvents = userData.calendar.filter(e => e.date === today && !e.completed);
+                
+                if (todayEvents.length === 0) return '📅 No tienes eventos programados para hoy. ¡Día libre!';
+                
+                const eventList = todayEvents.map(e => `• ${e.title} a las ${e.time}`).join('\n');
+                return `📅 **Eventos de Hoy (${todayEvents.length}):**\n${eventList}`;
+            }
+
+            if (lowerMessage.includes('eventos esta semana') || lowerMessage.includes('esta semana') ||
+                lowerMessage.includes('próximos eventos') || lowerMessage.includes('proximos eventos')) {
+                const upcoming = userData.calendar.filter(e => !e.completed).slice(0, 5);
+                
+                if (upcoming.length === 0) return '📅 No tienes eventos próximos programados.';
+                
+                const eventList = upcoming.map(e => `• ${e.title} - ${e.date} a las ${e.time}`).join('\n');
+                return `📅 **Próximos Eventos:**\n${eventList}`;
+            }
+
+            if (lowerMessage.includes('próximo evento') || lowerMessage.includes('proximo evento') ||
+                lowerMessage.includes('siguiente evento')) {
+                const upcoming = userData.calendar.filter(e => !e.completed);
+                if (upcoming.length === 0) return '📅 No tienes eventos próximos.';
+                
+                const next = upcoming[0];
+                return `📅 **Tu próximo evento:**\n"${next.title}"\n📅 ${next.date} a las ${next.time}\n${next.description}`;
+            }
+
+            if (lowerMessage.includes('crear evento') || lowerMessage.includes('nuevo evento')) {
+                return '📅 Para crear un evento, ve al módulo "Calendario" y haz clic en "+ Nuevo Evento". Podrás establecer fecha, hora y descripción.';
+            }
+
+            // ========== NOTES COMMANDS ==========
+            if (lowerMessage.includes('notas') || lowerMessage.includes('cuántas notas')) {
+                if (userData.notes.length === 0) return '📝 No tienes notas guardadas. ¡Crea una para capturar tus ideas!';
+                
+                const recent = userData.notes.slice(-3).map(n => `• ${n.title}`).join('\n');
+                return `📝 **Tienes ${userData.notes.length} notas guardadas**\n\nÚltimas 3:\n${recent}`;
+            }
+
+            // ========== PRODUCTIVITY COMMANDS ==========
+            if (lowerMessage.includes('productividad') || lowerMessage.includes('cómo voy') ||
+                lowerMessage.includes('como voy') || lowerMessage.includes('mi progreso')) {
+                const totalTasks = userData.tasks.length;
+                const completed = userData.tasks.filter(t => t.status === 'completed').length;
+                const percentage = totalTasks > 0 ? Math.round((completed / totalTasks) * 100) : 0;
+                
+                let message = `📈 **Análisis de Productividad:**\n`;
+                message += `• Tareas completadas: ${completed}/${totalTasks} (${percentage}%)\n`;
+                message += `• Snippets guardados: ${userData.snippets.length}\n`;
+                message += `• Eventos programados: ${userData.calendar.length}\n`;
+                message += `• Notas creadas: ${userData.notes.length}\n\n`;
+                
+                if (percentage >= 80) message += '⭐ ¡Excelente trabajo! Mantienes un ritmo increíble.';
+                else if (percentage >= 50) message += '👍 Vas bien, sigue así!';
+                else message += '💪 ¡Ánimo! Aún tienes trabajo por hacer.';
+                
+                return message;
+            }
+
+            if (lowerMessage.includes('resumen') || lowerMessage.includes('dame un resumen') ||
+                lowerMessage.includes('qué tengo') || lowerMessage.includes('que tengo')) {
+                const pendingTasks = userData.tasks.filter(t => t.status !== 'completed').length;
+                const urgentTasks = userData.tasks.filter(t => t.priority === 'alta' && t.status !== 'completed').length;
+                const upcomingEvents = userData.calendar.filter(e => !e.completed).length;
+                
+                return `📊 **Resumen General:**\n• Tareas pendientes: ${pendingTasks}${urgentTasks > 0 ? ` (⚠️ ${urgentTasks} urgentes)` : ''}\n• Code snippets: ${userData.snippets.length}\n• Eventos próximos: ${upcomingEvents}\n• Notas guardadas: ${userData.notes.length}`;
+            }
+
+            if (lowerMessage.includes('qué debo hacer') || lowerMessage.includes('que debo hacer') ||
+                lowerMessage.includes('qué hago ahora') || lowerMessage.includes('sugerencia')) {
+                const urgent = userData.tasks.filter(t => t.priority === 'alta' && t.status !== 'completed');
+                if (urgent.length > 0) {
+                    return `⚠️ Te sugiero que trabajes en tu tarea urgente: "${urgent[0].title}". Tiene prioridad alta y vence el ${urgent[0].date}.`;
+                }
+                
+                const inProgress = userData.tasks.filter(t => t.status === 'inprogress');
+                if (inProgress.length > 0) {
+                    return `📝 Continúa con la tarea que ya iniciaste: "${inProgress[0].title}". ¡Estás en progreso!`;
+                }
+                
+                const pending = userData.tasks.filter(t => t.status === 'todo');
+                if (pending.length > 0) {
+                    return `🎯 Puedes empezar con: "${pending[0].title}". ¡Es un buen momento para comenzar!`;
+                }
+                
+                return '✅ ¡No tienes tareas pendientes! Puedes relajarte o crear nuevas tareas.';
+            }
+
+            // ========== GENERAL COMMANDS ==========
+            if (lowerMessage.includes('ayuda') || lowerMessage === 'help') {
+                return `🤖 **Comandos Disponibles:**\n\n**Tareas:**\n• "¿Cuántas tareas tengo?"\n• "¿Qué tareas tengo pendientes?"\n• "¿Tengo tareas urgentes?"\n• "Tareas completadas"\n\n**Snippets:**\n• "Muéstrame snippets de Python"\n• "¿Cuántos snippets tengo?"\n• "Busca código"\n\n**Calendario:**\n• "¿Qué eventos tengo hoy?"\n• "Eventos esta semana"\n• "¿Cuándo es mi próximo evento?"\n\n**Productividad:**\n• "¿Cómo va mi productividad?"\n• "Dame un resumen"\n• "¿Qué debo hacer ahora?"\n\n**General:**\n• "¿Quién soy?"\n• "Estadísticas"\n• "Consejo del día"`;
+            }
+
+            if (lowerMessage.includes('quién soy') || lowerMessage.includes('quien soy') ||
+                lowerMessage.includes('mi perfil') || lowerMessage.includes('mi usuario')) {
+                return `👤 **Tu Perfil:**\nNombre: ${user.fullName}\nUsuario: @${user.username}\nTareas: ${userData.tasks.length}\nSnippets: ${userData.snippets.length}\nEventos: ${userData.calendar.length}\nNotas: ${userData.notes.length}`;
+            }
+
+            if (lowerMessage.includes('estadísticas') || lowerMessage.includes('estadisticas') ||
+                lowerMessage.includes('números') || lowerMessage.includes('numeros')) {
+                return generateAIResponse('resumen'); // Reuse resumen
+            }
+
+            if (lowerMessage.includes('consejo') || lowerMessage.includes('tip')) {
+                const tips = [
+                    '💡 Usa nombres descriptivos para tus variables. Tu yo del futuro te lo agradecerá.',
+                    '💡 Divide tareas grandes en sub-tareas más pequeñas y manejables.',
+                    '💡 Haz commits frecuentes con mensajes claros en tu control de versiones.',
+                    '💡 Toma descansos regulares. La técnica Pomodoro (25 min trabajo, 5 min descanso) funciona genial.',
+                    '💡 Documenta tu código. Un buen comentario vale más que mil líneas sin explicar.',
+                    '💡 Prioriza las tareas urgentes e importantes primero (Matriz de Eisenhower).',
+                    '💡 Aprende algo nuevo cada día, incluso si es algo pequeño.',
+                    '💡 Revisa y refactoriza tu código regularmente para mantenerlo limpio.'
+                ];
+                return tips[Math.floor(Math.random() * tips.length)];
+            }
+
+            if (lowerMessage.includes('busca') || lowerMessage.includes('buscar')) {
+                return '🔍 Para buscar en todo el sistema, usa las barras de búsqueda en cada módulo (Tareas, Snippets, Notas). Puedes filtrar por título, lenguaje o contenido.';
+            }
+
+            // Default intelligent responses
+            const responses = [
+                '🤔 Interesante. Puedo ayudarte mejor si me dices algo como "cuántas tareas tengo" o "eventos de hoy". Escribe "ayuda" para ver todos los comandos.',
+                '👋 Estoy aquí para ayudarte. Inténtalo con comandos como "resumen", "tareas urgentes" o "snippets de Python".',
+                '🤖 No estoy seguro de entender. Puedo ayudarte con tareas, snippets, calendario y más. Escribe "ayuda" para ver qué puedo hacer.',
+                '💬 ¿Qué necesitas saber? Puedo darte información sobre tus tareas, código, eventos y productividad. Prueba preguntando "qué debo hacer ahora".'
+            ];
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        // ==================== SETTINGS ====================
+        function changeUserName() {
+            const user = getCurrentUser();
+            const newName = prompt('Ingresa tu nombre:', user.fullName);
+            if (newName && newName.trim()) {
+                user.fullName = newName.trim();
+                updateUserInfo();
+                alert('Nombre actualizado correctamente!');
+            }
+        }
+
+        function toggleTheme() {
+            const container = document.querySelector('.app-container');
+            const toggle = document.getElementById('themeToggle');
+            const currentTheme = container.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            container.setAttribute('data-theme', newTheme);
+            userData.theme = newTheme;
+            
+            if (newTheme === 'dark') {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+        }
+
+        function exportData() {
+            const user = getCurrentUser();
+            const userData = {
+                user: {
+                    fullName: user.fullName,
+                    username: user.username
+                },
+                tasks: user.tasks,
+                snippets: user.snippets,
+                calendar: user.calendar,
+                notes: user.notes,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(userData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `devassist-${user.username}-backup.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            alert('¡Datos exportados exitosamente!');
+        }
+
+        function clearAllData() {
+            const user = getCurrentUser();
+            if (confirm(`¿Estás seguro de que quieres eliminar todos TUS datos?\n\nSe eliminarán tus tareas, snippets, eventos, notas e historial de chat.\n\nEsta acción no se puede deshacer.`)) {
+                if (confirm('Última confirmación: ¿Realmente quieres eliminar todo?')) {
+                    user.tasks = [];
+                    user.snippets = [];
+                    user.calendar = [];
+                    user.notes = [];
+                    user.chatHistory = [];
+                    
+                    initializeApp();
+                    alert('Todos tus datos han sido eliminados.');
+                }
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
