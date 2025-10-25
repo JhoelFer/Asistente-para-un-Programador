@@ -4,29 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Asistente Personal para Programadores</title>
-    <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyAhv-YbGeDCqEeFfwXR1J6MzrMaEn4ROE4",
-    authDomain: "asistente-programador.firebaseapp.com",
-    projectId: "asistente-programador",
-    storageBucket: "asistente-programador.firebasestorage.app",
-    messagingSenderId: "631776987239",
-    appId: "1:631776987239:web:0bca145be43a6794a4acc2",
-    measurementId: "G-9WDR654LHY"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
     <style>
         /* Variables CSS para theming */
         :root {
@@ -873,7 +850,14 @@
         .user-username {
             color: var(--text-secondary);
             font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .user-email {
+            color: var(--text-secondary);
+            font-size: 12px;
             margin-bottom: 12px;
+            word-break: break-all;
         }
 
         .logout-btn {
@@ -1112,9 +1096,70 @@
             margin-left: auto;
             margin-right: auto;
         }
+
+        /* Connection Status Badge */
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 102;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.offline {
+            background: var(--danger);
+            animation: none;
+        }
+
+        .status-indicator.local {
+            background: var(--warning);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .sync-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
+    <!-- Connection Status Badge -->
+    <div id="connectionStatus" class="connection-status" style="display: none;">
+        <div class="status-indicator" id="statusIndicator"></div>
+        <span id="statusText">Conectado</span>
+        <div id="syncSpinner" class="sync-spinner" style="display: none;"></div>
+    </div>
+
     <!-- Login Screen -->
     <div id="loginScreen" class="auth-container">
         <div class="auth-card fade-in">
@@ -1124,14 +1169,14 @@
             <div id="loginError" class="error-message hidden"></div>
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
-                    <label class="form-label">Usuario</label>
-                    <input type="text" class="form-input" id="loginUsername" required autofocus>
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="loginEmail" required autofocus placeholder="tu@email.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Contraseña</label>
-                    <input type="password" class="form-input" id="loginPassword" required>
+                    <input type="password" class="form-input" id="loginPassword" required placeholder="Mínimo 6 caracteres">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Iniciar Sesión</button>
+                <button type="submit" class="btn btn-primary" id="loginBtn" style="width: 100%; margin-top: 8px;">Iniciar Sesión</button>
             </form>
             <div class="auth-link">
                 ¿No tienes cuenta? <a onclick="showRegister()">Regístrate</a>
@@ -1150,21 +1195,21 @@
             <form onsubmit="handleRegister(event)">
                 <div class="form-group">
                     <label class="form-label">Nombre Completo</label>
-                    <input type="text" class="form-input" id="registerFullName" required>
+                    <input type="text" class="form-input" id="registerFullName" required placeholder="Juan Pérez">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Usuario</label>
-                    <input type="text" class="form-input" id="registerUsername" required>
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="registerEmail" required placeholder="tu@email.com">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Contraseña</label>
-                    <input type="password" class="form-input" id="registerPassword" required minlength="6">
+                    <input type="password" class="form-input" id="registerPassword" required minlength="6" placeholder="Mínimo 6 caracteres">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Confirmar Contraseña</label>
-                    <input type="password" class="form-input" id="registerConfirmPassword" required minlength="6">
+                    <input type="password" class="form-input" id="registerConfirmPassword" required minlength="6" placeholder="Repite tu contraseña">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Registrarse</button>
+                <button type="submit" class="btn btn-primary" id="registerBtn" style="width: 100%; margin-top: 8px;">Registrarse</button>
             </form>
             <div class="auth-link">
                 ¿Ya tienes cuenta? <a onclick="showLogin()">Inicia sesión</a>
@@ -1196,6 +1241,7 @@
             <div class="user-badge">
                 <div class="user-name" id="sidebarUserName">Usuario</div>
                 <div class="user-username" id="sidebarUsername">@username</div>
+                <div class="user-email" id="sidebarUserEmail">email@example.com</div>
                 <button class="logout-btn" onclick="handleLogout()">🚪 Cerrar Sesión</button>
             </div>
             
@@ -1238,7 +1284,7 @@
                             <span>Asistente IA</span>
                         </a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" id="usersNavItem">
                         <a class="nav-link" onclick="navigateTo('users')">
                             <span class="nav-icon">👥</span>
                             <span>Usuarios</span>
@@ -1585,16 +1631,36 @@
                     <div class="setting-item">
                         <div>
                             <strong>Exportar Datos</strong>
-                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Descarga una copia de tus datos</p>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Descarga una copia de seguridad local de tus datos</p>
                         </div>
                         <button class="btn btn-secondary btn-small" onclick="exportData()">Exportar</button>
                     </div>
                     <div class="setting-item">
                         <div>
                             <strong>Limpiar Datos</strong>
-                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Elimina todos los datos almacenados</p>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Elimina todos tus datos (tareas, snippets, eventos, notas)</p>
                         </div>
                         <button class="btn btn-danger btn-small" onclick="clearAllData()">Limpiar</button>
+                    </div>
+                    <div class="setting-item" id="deleteAccountSection" style="display: none;">
+                        <div>
+                            <strong>Eliminar Cuenta</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Elimina tu cuenta de Firebase y todos tus datos permanentemente</p>
+                        </div>
+                        <button class="btn btn-danger btn-small" onclick="deleteAccount()">Eliminar Cuenta</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>🔥 Configuración de Firebase</h3>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Estado de Firebase</strong>
+                            <p id="firebaseStatus" style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">
+                                Firebase no configurado - Funcionando en modo local
+                            </p>
+                        </div>
+                        <button class="btn btn-secondary btn-small" onclick="showFirebaseInstructions()">Ver Instrucción</button>
                     </div>
                 </div>
 
@@ -1603,7 +1669,18 @@
                     <div class="setting-item">
                         <div>
                             <strong>Versión</strong>
-                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">v1.0.0 - Asistente Personal Modular</p>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">v2.0.0 - Asistente Personal con Firebase</p>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <div>
+                            <strong>Funcionalidades</strong>
+                            <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">
+                                ✅ Sincronización en tiempo real<br>
+                                ✅ Multi-dispositivo<br>
+                                ✅ Autenticación segura<br>
+                                ✅ Respaldo en la nube
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -1733,6 +1810,110 @@
         </div>
     </div>
 
+    <!-- Firebase Instructions Modal -->
+    <div class="modal" id="firebaseInstructionsModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2 class="modal-title">🔥 Guía de Configuración de Firebase</h2>
+                <button class="modal-close" onclick="closeFirebaseInstructions()">×</button>
+            </div>
+            <div style="line-height: 1.8;">
+                <div style="background: rgba(102, 126, 234, 0.1); border-left: 4px solid var(--accent-primary); padding: 16px; border-radius: 4px; margin-bottom: 20px;">
+                    <strong style="color: var(--accent-primary);">Nota:</strong>
+                    <p style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0;">
+                        Firebase ya está integrado en la aplicación. Solo necesitas reemplazar las credenciales en el código.
+                    </p>
+                </div>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">Paso 1: Crear Proyecto Firebase</h3>
+                <ol style="color: var(--text-secondary); line-height: 2; padding-left: 20px;">
+                    <li>Ve a <a href="https://console.firebase.google.com/" target="_blank" style="color: var(--accent-primary);">Firebase Console</a></li>
+                    <li>Haz clic en "Agregar proyecto"</li>
+                    <li>Ingresa un nombre (ej: "mi-asistente-personal")</li>
+                    <li>Acepta los términos y crea el proyecto</li>
+                </ol>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">Paso 2: Habilitar Authentication</h3>
+                <ol style="color: var(--text-secondary); line-height: 2; padding-left: 20px;">
+                    <li>En el menú lateral, ve a "Authentication"</li>
+                    <li>Haz clic en "Comenzar"</li>
+                    <li>Selecciona "Email/Password" como método de inicio de sesión</li>
+                    <li>Activa la opción y guarda</li>
+                </ol>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">Paso 3: Crear Base de Datos Firestore</h3>
+                <ol style="color: var(--text-secondary); line-height: 2; padding-left: 20px;">
+                    <li>En el menú lateral, ve a "Firestore Database"</li>
+                    <li>Haz clic en "Crear base de datos"</li>
+                    <li>Elige modo "Producción" (cambiaremos las reglas después)</li>
+                    <li>Selecciona una ubicación cercana a tus usuarios</li>
+                </ol>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">Paso 4: Configurar Reglas de Seguridad</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 12px;">
+                    En Firestore Database > Reglas, pega esto:
+                </p>
+                <div style="background: var(--bg-tertiary); padding: 16px; border-radius: 8px; margin-bottom: 16px; font-family: var(--font-mono); font-size: 13px; overflow-x: auto;">
+                    <pre style="margin: 0; color: var(--text-primary);">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</pre>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 13px;">
+                    Esto asegura que cada usuario solo pueda leer/escribir sus propios datos.
+                </p>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">Paso 5: Obtener Credenciales</h3>
+                <ol style="color: var(--text-secondary); line-height: 2; padding-left: 20px;">
+                    <li>Ve a Configuración del proyecto (ícono engranaje arriba)</li>
+                    <li>En "Tus apps", haz clic en el botón web (&lt;/&gt;)</li>
+                    <li>Registra tu app con un nombre</li>
+                    <li>Copia el objeto <code>firebaseConfig</code></li>
+                </ol>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">Paso 6: Reemplazar en el Código</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 12px;">
+                    Busca en el código HTML la sección que dice:
+                </p>
+                <div style="background: var(--bg-tertiary); padding: 16px; border-radius: 8px; margin-bottom: 16px; font-family: var(--font-mono); font-size: 12px; overflow-x: auto;">
+                    <pre style="margin: 0; color: var(--text-primary);">const firebaseConfig = {
+  apiKey: "TU_API_KEY_AQUI",
+  authDomain: "tu-proyecto.firebaseapp.com",
+  projectId: "tu-proyecto-id",
+  storageBucket: "tu-proyecto.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "tu-app-id"
+};</pre>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 12px;">
+                    Reemplaza los valores con tus credenciales reales de Firebase.
+                </p>
+
+                <h3 style="margin-top: 24px; margin-bottom: 12px; color: var(--accent-primary);">✅ ¡Listo!</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 0;">
+                    Después de reemplazar las credenciales, recarga la página. Verás el badge "Conectado 🔥" en la esquina superior derecha y podrás registrarte con tu email.
+                </p>
+                
+                <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 16px; border-radius: 4px; margin-top: 20px;">
+                    <strong style="color: var(--success);">Beneficios:</strong>
+                    <ul style="color: var(--text-secondary); margin-top: 8px; margin-bottom: 0; padding-left: 20px;">
+                        <li>Tus datos se sincronizan automáticamente</li>
+                        <li>Accede desde cualquier dispositivo</li>
+                        <li>Los cambios se reflejan en tiempo real</li>
+                        <li>Respaldo seguro en la nube de Google</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeFirebaseInstructions()">Entendido</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Python Instructions Modal -->
     <div class="modal" id="pythonInstructionsModal">
         <div class="modal-content" style="max-width: 700px;">
@@ -1852,23 +2033,219 @@
         </div>
     </div>
 
+    <!-- Supabase JavaScript Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ============================================================
+        // CONFIGURACIÓN DE SUPABASE (100% GRATIS - SIN TARJETA)
+        // ============================================================
+        // IMPORTANTE: Reemplaza estos valores con tus credenciales de Supabase
+        // 
+        // Pasos para obtener tus credenciales (GRATIS, sin tarjeta):
+        // 1. Ve a https://supabase.com
+        // 2. Haz clic en "Start your project" (es gratis, no pide tarjeta)
+        // 3. Crea una cuenta con tu email (GitHub, Google, o email)
+        // 4. Crea un nuevo proyecto:
+        //    - Nombre: "mi-asistente-personal"
+        //    - Database Password: (elige una contraseña segura)
+        //    - Región: Elige la más cercana a ti
+        // 5. Espera 2 minutos mientras se crea tu proyecto
+        // 6. Ve a Settings > API
+        // 7. Copia:
+        //    - Project URL (ejemplo: https://xxxxx.supabase.co)
+        //    - anon/public key (la clave pública, MUY LARGA)
+        // 8. Pégalas abajo reemplazando los valores
+        //
+        // Luego necesitas crear las tablas:
+        // 9. Ve a SQL Editor en el menú lateral
+        // 10. Copia y pega el SQL que está más abajo en este archivo
+        // 11. Haz clic en "Run" para crear todas las tablas
+        //
+        // ¡Eso es todo! Tu asistente estará conectado a la nube GRATIS
+        // Plan gratuito incluye:
+        // - 500 MB de almacenamiento
+        // - 50,000 usuarios activos/mes
+        // - Sincronización en tiempo real
+        // - Respaldos automáticos
+        // - NO REQUIERE TARJETA DE CRÉDITO
+
+        // CONFIGURACIÓN DE SUPABASE - REEMPLAZA CON TUS CREDENCIALES
+        const SUPABASE_URL = 'https://tu-proyecto.supabase.co'
+        const SUPABASE_ANON_KEY = 'tu-anon-key-muy-larga-aqui'
+
+        // Inicializar cliente Supabase
+        let supabase = null;
+        let supabaseEnabled = false;
+        
+        try {
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            supabaseEnabled = true;
+            console.log('✅ Supabase inicializado correctamente');
+            console.log('🎉 Modo GRATIS: Sin tarjeta de crédito necesaria');
+        } catch (error) {
+            console.warn('⚠️ Supabase no configurado. Funcionando en modo local:', error.message);
+            supabaseEnabled = false;
+        }
+
+        // Hacer disponibles globalmente
+        window.supabaseClient = supabase;
+        window.supabaseEnabled = supabaseEnabled;
+
+        /*
+        ============================================================
+        SQL PARA CREAR TABLAS EN SUPABASE
+        ============================================================
+        Copia y pega este código en: SQL Editor > New query > Run
+        
+        -- Habilitar extensión UUID
+        CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+        -- Tabla tasks (tareas)
+        CREATE TABLE tasks (
+          id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+          user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+          title TEXT NOT NULL,
+          description TEXT,
+          priority TEXT DEFAULT 'media',
+          status TEXT DEFAULT 'todo',
+          date TEXT,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        -- Tabla snippets (fragmentos de código)
+        CREATE TABLE snippets (
+          id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+          user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+          title TEXT NOT NULL,
+          language TEXT NOT NULL,
+          code TEXT NOT NULL,
+          description TEXT,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        -- Tabla calendar_events (eventos del calendario)
+        CREATE TABLE calendar_events (
+          id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+          user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+          title TEXT NOT NULL,
+          date TEXT NOT NULL,
+          time TEXT NOT NULL,
+          description TEXT,
+          completed BOOLEAN DEFAULT FALSE,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        -- Tabla notes (notas)
+        CREATE TABLE notes (
+          id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+          user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+          title TEXT NOT NULL,
+          content TEXT NOT NULL,
+          date TEXT,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        -- Tabla chat_history (historial de chat)
+        CREATE TABLE chat_history (
+          id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+          user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+          message TEXT NOT NULL,
+          sender TEXT NOT NULL,
+          timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        -- Tabla user_profiles (perfiles de usuario)
+        CREATE TABLE user_profiles (
+          id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+          full_name TEXT,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        );
+
+        -- Índices para mejorar rendimiento
+        CREATE INDEX tasks_user_id_idx ON tasks(user_id);
+        CREATE INDEX snippets_user_id_idx ON snippets(user_id);
+        CREATE INDEX calendar_events_user_id_idx ON calendar_events(user_id);
+        CREATE INDEX notes_user_id_idx ON notes(user_id);
+        CREATE INDEX chat_history_user_id_idx ON chat_history(user_id);
+
+        -- Row Level Security (RLS) - Seguridad a nivel de fila
+        -- Esto asegura que cada usuario solo vea sus propios datos
+
+        ALTER TABLE tasks ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE snippets ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE calendar_events ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE notes ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE chat_history ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
+
+        -- Políticas para tasks
+        CREATE POLICY "Users can view own tasks" ON tasks FOR SELECT USING (auth.uid() = user_id);
+        CREATE POLICY "Users can insert own tasks" ON tasks FOR INSERT WITH CHECK (auth.uid() = user_id);
+        CREATE POLICY "Users can update own tasks" ON tasks FOR UPDATE USING (auth.uid() = user_id);
+        CREATE POLICY "Users can delete own tasks" ON tasks FOR DELETE USING (auth.uid() = user_id);
+
+        -- Políticas para snippets
+        CREATE POLICY "Users can view own snippets" ON snippets FOR SELECT USING (auth.uid() = user_id);
+        CREATE POLICY "Users can insert own snippets" ON snippets FOR INSERT WITH CHECK (auth.uid() = user_id);
+        CREATE POLICY "Users can update own snippets" ON snippets FOR UPDATE USING (auth.uid() = user_id);
+        CREATE POLICY "Users can delete own snippets" ON snippets FOR DELETE USING (auth.uid() = user_id);
+
+        -- Políticas para calendar_events
+        CREATE POLICY "Users can view own events" ON calendar_events FOR SELECT USING (auth.uid() = user_id);
+        CREATE POLICY "Users can insert own events" ON calendar_events FOR INSERT WITH CHECK (auth.uid() = user_id);
+        CREATE POLICY "Users can update own events" ON calendar_events FOR UPDATE USING (auth.uid() = user_id);
+        CREATE POLICY "Users can delete own events" ON calendar_events FOR DELETE USING (auth.uid() = user_id);
+
+        -- Políticas para notes
+        CREATE POLICY "Users can view own notes" ON notes FOR SELECT USING (auth.uid() = user_id);
+        CREATE POLICY "Users can insert own notes" ON notes FOR INSERT WITH CHECK (auth.uid() = user_id);
+        CREATE POLICY "Users can update own notes" ON notes FOR UPDATE USING (auth.uid() = user_id);
+        CREATE POLICY "Users can delete own notes" ON notes FOR DELETE USING (auth.uid() = user_id);
+
+        -- Políticas para chat_history
+        CREATE POLICY "Users can view own chat" ON chat_history FOR SELECT USING (auth.uid() = user_id);
+        CREATE POLICY "Users can insert own chat" ON chat_history FOR INSERT WITH CHECK (auth.uid() = user_id);
+        CREATE POLICY "Users can delete own chat" ON chat_history FOR DELETE USING (auth.uid() = user_id);
+
+        -- Políticas para user_profiles
+        CREATE POLICY "Users can view own profile" ON user_profiles FOR SELECT USING (auth.uid() = id);
+        CREATE POLICY "Users can insert own profile" ON user_profiles FOR INSERT WITH CHECK (auth.uid() = id);
+        CREATE POLICY "Users can update own profile" ON user_profiles FOR UPDATE USING (auth.uid() = id);
+
+        -- Trigger para crear perfil automáticamente al registrarse
+        CREATE OR REPLACE FUNCTION public.handle_new_user()
+        RETURNS TRIGGER AS $$
+        BEGIN
+          INSERT INTO public.user_profiles (id, full_name)
+          VALUES (NEW.id, NEW.raw_user_meta_data->>'full_name');
+          RETURN NEW;
+        END;
+        $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+        CREATE TRIGGER on_auth_user_created
+          AFTER INSERT ON auth.users
+          FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+        -- ¡Listo! Ahora haz clic en "Run" para crear todo
+        */
+
+    </script>
+
     <script>
         // ==================== DATA STRUCTURE ====================
+        // Estructura de datos en memoria (usado solo en modo local)
         let appData = {
-            users: [
-                {
-                    id: 1,
-                    username: "admin",
-                    password: "admin123",
-                    fullName: "Administrador",
-                    tasks: [],
-                    snippets: [],
-                    calendar: [],
-                    notes: [],
-                    chatHistory: []
-                }
-            ],
-            currentUser: null
+            users: [],
+            currentUser: null,
+            currentUserData: {
+                fullName: '',
+                email: '',
+                tasks: [],
+                snippets: [],
+                calendar: [],
+                notes: [],
+                chatHistory: []
+            }
         };
 
         let currentView = 'dashboard';
@@ -1876,14 +2253,41 @@
         let editingSnippetId = null;
         let editingEventId = null;
         let editingNoteId = null;
+        let isSyncing = false;
+        let unsubscribers = []; // Para limpiar listeners de Firestore
 
         // ==================== INITIALIZATION ====================
         document.addEventListener('DOMContentLoaded', function() {
-            checkSession();
+            initializeApplication();
         });
 
+        async function initializeApplication() {
+            updateConnectionStatus();
+            
+            if (window.supabaseEnabled) {
+                console.log('🚀 Modo Supabase: Sincronización en la nube GRATIS activada');
+                
+                // Escuchar cambios en el estado de autenticación
+                window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    if (session?.user) {
+                        console.log('👤 Usuario autenticado:', session.user.email);
+                        appData.currentUser = session.user.id;
+                        await loadUserDataFromSupabase(session.user.id);
+                        initializeApp();
+                    } else {
+                        console.log('🚫 Usuario no autenticado');
+                        showLogin();
+                    }
+                });
+            } else {
+                console.log('💻 Modo Local: Sin Supabase configurado');
+                // Modo local - usar datos en memoria
+                checkSession();
+            }
+        }
+
         function checkSession() {
-            // Check if there's a current user session
+            // Check if there's a current user session (modo local)
             if (appData.currentUser === null) {
                 showLogin();
             } else {
@@ -1891,11 +2295,266 @@
             }
         }
 
+        // ==================== SUPABASE FUNCTIONS ====================
+        
+        /**
+         * Carga los datos del usuario desde Supabase PostgreSQL
+         * Configura listeners en tiempo real para sincronización automática
+         */
+        async function loadUserDataFromSupabase(userId) {
+            if (!window.supabaseEnabled) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                // Cargar perfil del usuario
+                const { data: profile, error: profileError } = await window.supabaseClient
+                    .from('user_profiles')
+                    .select('*')
+                    .eq('id', userId)
+                    .single();
+                
+                if (profile) {
+                    appData.currentUserData.fullName = profile.full_name || 'Usuario';
+                } else {
+                    // El perfil se crea automáticamente con el trigger
+                    appData.currentUserData.fullName = 'Usuario';
+                }
+                
+                // Obtener email del usuario autenticado
+                const { data: { user } } = await window.supabaseClient.auth.getUser();
+                appData.currentUserData.email = user?.email || '';
+                
+                // Configurar listeners en tiempo real para cada tabla
+                setupRealtimeListeners(userId);
+                
+                showSyncSpinner(false);
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                showNotification('Error de Sincronización', 'No se pudieron cargar los datos: ' + error.message);
+                showSyncSpinner(false);
+            }
+        }
+
+        /**
+         * Configura listeners en tiempo real de Supabase para sincronización automática
+         * Los cambios se reflejan instantáneamente entre dispositivos
+         */
+        async function setupRealtimeListeners(userId) {
+            if (!window.supabaseEnabled) return;
+            
+            try {
+                // Limpiar listeners anteriores
+                unsubscribers.forEach(unsub => {
+                    if (unsub && unsub.unsubscribe) unsub.unsubscribe();
+                });
+                unsubscribers = [];
+                
+                // Cargar datos iniciales de todas las tablas
+                const { data: tasks } = await window.supabaseClient
+                    .from('tasks')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('created_at', { ascending: false });
+                appData.currentUserData.tasks = tasks || [];
+                
+                const { data: snippets } = await window.supabaseClient
+                    .from('snippets')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('created_at', { ascending: false });
+                appData.currentUserData.snippets = snippets || [];
+                
+                const { data: calendar } = await window.supabaseClient
+                    .from('calendar_events')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('created_at', { ascending: false });
+                appData.currentUserData.calendar = calendar || [];
+                
+                const { data: notes } = await window.supabaseClient
+                    .from('notes')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('created_at', { ascending: false });
+                appData.currentUserData.notes = notes || [];
+                
+                const { data: chat } = await window.supabaseClient
+                    .from('chat_history')
+                    .select('*')
+                    .eq('user_id', userId)
+                    .order('timestamp', { ascending: true });
+                appData.currentUserData.chatHistory = chat || [];
+                
+                // Renderizar datos iniciales
+                renderTasks();
+                renderSnippets();
+                renderCalendar();
+                renderNotes();
+                loadChatHistory();
+                updateDashboard();
+                checkHighPriorityTasks();
+                
+                // Configurar subscripciones en tiempo real con Supabase Realtime
+                // Listener para tareas
+                const tasksChannel = window.supabaseClient
+                    .channel('tasks-changes')
+                    .on('postgres_changes', 
+                        { event: '*', schema: 'public', table: 'tasks', filter: `user_id=eq.${userId}` },
+                        (payload) => {
+                            console.log('Cambio en tareas:', payload);
+                            if (payload.eventType === 'INSERT') {
+                                appData.currentUserData.tasks.unshift(payload.new);
+                            } else if (payload.eventType === 'UPDATE') {
+                                const index = appData.currentUserData.tasks.findIndex(t => t.id === payload.new.id);
+                                if (index !== -1) appData.currentUserData.tasks[index] = payload.new;
+                            } else if (payload.eventType === 'DELETE') {
+                                appData.currentUserData.tasks = appData.currentUserData.tasks.filter(t => t.id !== payload.old.id);
+                            }
+                            renderTasks();
+                            updateDashboard();
+                            checkHighPriorityTasks();
+                        }
+                    )
+                    .subscribe();
+                unsubscribers.push(tasksChannel);
+                
+                // Listener para snippets
+                const snippetsChannel = window.supabaseClient
+                    .channel('snippets-changes')
+                    .on('postgres_changes',
+                        { event: '*', schema: 'public', table: 'snippets', filter: `user_id=eq.${userId}` },
+                        (payload) => {
+                            console.log('Cambio en snippets:', payload);
+                            if (payload.eventType === 'INSERT') {
+                                appData.currentUserData.snippets.unshift(payload.new);
+                            } else if (payload.eventType === 'UPDATE') {
+                                const index = appData.currentUserData.snippets.findIndex(s => s.id === payload.new.id);
+                                if (index !== -1) appData.currentUserData.snippets[index] = payload.new;
+                            } else if (payload.eventType === 'DELETE') {
+                                appData.currentUserData.snippets = appData.currentUserData.snippets.filter(s => s.id !== payload.old.id);
+                            }
+                            renderSnippets();
+                        }
+                    )
+                    .subscribe();
+                unsubscribers.push(snippetsChannel);
+                
+                // Listener para calendario
+                const calendarChannel = window.supabaseClient
+                    .channel('calendar-changes')
+                    .on('postgres_changes',
+                        { event: '*', schema: 'public', table: 'calendar_events', filter: `user_id=eq.${userId}` },
+                        (payload) => {
+                            console.log('Cambio en calendario:', payload);
+                            if (payload.eventType === 'INSERT') {
+                                appData.currentUserData.calendar.unshift(payload.new);
+                            } else if (payload.eventType === 'UPDATE') {
+                                const index = appData.currentUserData.calendar.findIndex(e => e.id === payload.new.id);
+                                if (index !== -1) appData.currentUserData.calendar[index] = payload.new;
+                            } else if (payload.eventType === 'DELETE') {
+                                appData.currentUserData.calendar = appData.currentUserData.calendar.filter(e => e.id !== payload.old.id);
+                            }
+                            renderCalendar();
+                        }
+                    )
+                    .subscribe();
+                unsubscribers.push(calendarChannel);
+                
+                // Listener para notas
+                const notesChannel = window.supabaseClient
+                    .channel('notes-changes')
+                    .on('postgres_changes',
+                        { event: '*', schema: 'public', table: 'notes', filter: `user_id=eq.${userId}` },
+                        (payload) => {
+                            console.log('Cambio en notas:', payload);
+                            if (payload.eventType === 'INSERT') {
+                                appData.currentUserData.notes.unshift(payload.new);
+                            } else if (payload.eventType === 'UPDATE') {
+                                const index = appData.currentUserData.notes.findIndex(n => n.id === payload.new.id);
+                                if (index !== -1) appData.currentUserData.notes[index] = payload.new;
+                            } else if (payload.eventType === 'DELETE') {
+                                appData.currentUserData.notes = appData.currentUserData.notes.filter(n => n.id !== payload.old.id);
+                            }
+                            renderNotes();
+                        }
+                    )
+                    .subscribe();
+                unsubscribers.push(notesChannel);
+                
+                // Listener para chat
+                const chatChannel = window.supabaseClient
+                    .channel('chat-changes')
+                    .on('postgres_changes',
+                        { event: '*', schema: 'public', table: 'chat_history', filter: `user_id=eq.${userId}` },
+                        (payload) => {
+                            console.log('Cambio en chat:', payload);
+                            if (payload.eventType === 'INSERT') {
+                                appData.currentUserData.chatHistory.push(payload.new);
+                            } else if (payload.eventType === 'DELETE') {
+                                appData.currentUserData.chatHistory = appData.currentUserData.chatHistory.filter(c => c.id !== payload.old.id);
+                            }
+                            loadChatHistory();
+                        }
+                    )
+                    .subscribe();
+                unsubscribers.push(chatChannel);
+                
+                console.log('✅ Listeners de sincronización en tiempo real de Supabase configurados');
+            } catch (error) {
+                console.error('Error configurando listeners:', error);
+            }
+        }
+
+        /**
+         * Actualiza el badge de estado de conexión
+         */
+        function updateConnectionStatus() {
+            const statusBadge = document.getElementById('connectionStatus');
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            if (!statusBadge) return;
+            
+            statusBadge.style.display = 'flex';
+            
+            if (window.supabaseEnabled) {
+                if (navigator.onLine) {
+                    indicator.classList.remove('offline', 'local');
+                    statusText.textContent = 'Conectado 🚀';
+                } else {
+                    indicator.classList.add('offline');
+                    indicator.classList.remove('local');
+                    statusText.textContent = 'Sin conexión';
+                }
+            } else {
+                indicator.classList.add('local');
+                indicator.classList.remove('offline');
+                statusText.textContent = 'Modo Local';
+            }
+        }
+
+        /**
+         * Muestra/oculta el spinner de sincronización
+         */
+        function showSyncSpinner(show) {
+            const spinner = document.getElementById('syncSpinner');
+            if (spinner) {
+                spinner.style.display = show ? 'inline-block' : 'none';
+            }
+            isSyncing = show;
+        }
+
+        // Escuchar cambios en la conexión a internet
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
         function initializeApp() {
             // Show app container
             document.getElementById('appContainer').style.display = 'flex';
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('registerScreen').classList.add('hidden');
+            document.getElementById('connectionStatus').style.display = 'flex';
             
             // Update user info in sidebar
             updateUserInfo();
@@ -1909,30 +2568,74 @@
             renderSnippets();
             renderCalendar();
             renderNotes();
-            renderUsers();
+            if (!window.firebaseEnabled) {
+                renderUsers();
+            }
             loadChatHistory();
+            
+            // Mostrar/ocultar sección de eliminar cuenta según Supabase
+            const deleteAccountSection = document.getElementById('deleteAccountSection');
+            if (deleteAccountSection) {
+                deleteAccountSection.style.display = window.supabaseEnabled ? 'flex' : 'none';
+            }
+            
+            // Ocultar la opción de "Usuarios" en modo Supabase
+            const usersNavItem = document.getElementById('usersNavItem');
+            if (usersNavItem) {
+                usersNavItem.style.display = window.supabaseEnabled ? 'none' : 'block';
+            }
             
             // Show welcome back message
             const user = getCurrentUser();
-            console.log(`👋 Bienvenido de vuelta, ${user.fullName}!`);
+            console.log(`👋 Bienvenido de vuelta, ${user.fullName || 'Programador'}!`);
+            
+            // Mostrar mensaje si está en modo local
+            if (!window.supabaseEnabled) {
+                setTimeout(() => {
+                    showNotification(
+                        'Modo Local Activado',
+                        'Supabase no está configurado. Los datos se guardan localmente y no se sincronizan. Ve a Configuración para ver cómo activar Supabase GRATIS (sin tarjeta).'
+                    );
+                }, 2000);
+            }
         }
 
         function updateUserInfo() {
             const user = getCurrentUser();
             if (user) {
-                document.getElementById('userName').textContent = user.fullName;
-                document.getElementById('sidebarUserName').textContent = user.fullName;
-                document.getElementById('sidebarUsername').textContent = '@' + user.username;
+                document.getElementById('userName').textContent = user.fullName || 'Programador';
+                document.getElementById('sidebarUserName').textContent = user.fullName || 'Usuario';
+                
+                if (window.supabaseEnabled) {
+                    document.getElementById('sidebarUsername').textContent = user.email || '';
+                    document.getElementById('sidebarUserEmail').textContent = '';
+                } else {
+                    document.getElementById('sidebarUsername').textContent = '@' + (user.username || 'usuario');
+                    document.getElementById('sidebarUserEmail').style.display = 'none';
+                }
             }
         }
 
         function getCurrentUser() {
-            return appData.users.find(u => u.id === appData.currentUser);
+            if (window.supabaseEnabled && appData.currentUser) {
+                return {
+                    id: appData.currentUser,
+                    email: appData.currentUserData.email,
+                    fullName: appData.currentUserData.fullName,
+                    ...appData.currentUserData
+                };
+            } else {
+                return appData.users.find(u => u.id === appData.currentUser);
+            }
         }
 
         function getCurrentUserData() {
-            const user = getCurrentUser();
-            return user || { tasks: [], snippets: [], calendar: [], notes: [], chatHistory: [] };
+            if (window.supabaseEnabled) {
+                return appData.currentUserData;
+            } else {
+                const user = getCurrentUser();
+                return user || { tasks: [], snippets: [], calendar: [], notes: [], chatHistory: [] };
+            }
         }
 
         // ==================== AUTHENTICATION ====================
@@ -1941,6 +2644,7 @@
             document.getElementById('registerScreen').classList.add('hidden');
             document.getElementById('appContainer').style.display = 'none';
             document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('connectionStatus').style.display = 'none';
         }
 
         function showRegister() {
@@ -1950,34 +2654,78 @@
             document.getElementById('registerSuccess').classList.add('hidden');
         }
 
-        function handleLogin(event) {
+        /**
+         * Maneja el login con Supabase Authentication o modo local
+         */
+        async function handleLogin(event) {
             event.preventDefault();
-            const username = document.getElementById('loginUsername').value;
+            const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            const loginBtn = document.getElementById('loginBtn');
             
-            const user = appData.users.find(u => u.username === username && u.password === password);
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Iniciando sesión...';
             
-            if (user) {
-                appData.currentUser = user.id;
-                initializeApp();
-            } else {
-                const errorEl = document.getElementById('loginError');
-                errorEl.textContent = 'Usuario o contraseña incorrectos';
+            try {
+                if (window.supabaseEnabled) {
+                    // Login con Supabase
+                    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+                    
+                    if (error) throw error;
+                    
+                    // onAuthStateChange se encargará de inicializar la app
+                } else {
+                    // Modo local (sin Supabase)
+                    errorEl.textContent = 'Supabase no está configurado. La aplicación funciona en modo local sin sincronización.';
+                    errorEl.classList.remove('hidden');
+                    errorEl.style.background = 'rgba(245, 158, 11, 0.2)';
+                    errorEl.style.color = 'var(--warning)';
+                    errorEl.style.borderColor = 'var(--warning)';
+                }
+            } catch (error) {
+                console.error('Error en login:', error);
+                let errorMessage = 'Error al iniciar sesión';
+                
+                // Mensajes de error personalizados en español
+                if (error.message.includes('Invalid login credentials')) {
+                    errorMessage = 'Email o contraseña incorrectos';
+                } else if (error.message.includes('Email not confirmed')) {
+                    errorMessage = 'Debes confirmar tu email antes de iniciar sesión';
+                } else if (error.message.includes('Invalid email')) {
+                    errorMessage = 'El email no es válido';
+                } else if (error.message.includes('Network')) {
+                    errorMessage = 'Error de conexión. Verifica tu internet';
+                } else {
+                    errorMessage = error.message;
+                }
+                
+                errorEl.textContent = errorMessage;
                 errorEl.classList.remove('hidden');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Iniciar Sesión';
             }
         }
 
-        function handleRegister(event) {
+        /**
+         * Maneja el registro con Supabase Authentication
+         */
+        async function handleRegister(event) {
             event.preventDefault();
             const fullName = document.getElementById('registerFullName').value;
-            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
             const password = document.getElementById('registerPassword').value;
             const confirmPassword = document.getElementById('registerConfirmPassword').value;
             
             const errorEl = document.getElementById('registerError');
             const successEl = document.getElementById('registerSuccess');
+            const registerBtn = document.getElementById('registerBtn');
             
-            // Validate password match
+            // Validar que las contraseñas coincidan
             if (password !== confirmPassword) {
                 errorEl.textContent = 'Las contraseñas no coinciden';
                 errorEl.classList.remove('hidden');
@@ -1985,52 +2733,109 @@
                 return;
             }
             
-            // Check if username already exists
-            if (appData.users.some(u => u.username === username)) {
-                errorEl.textContent = 'El usuario ya existe';
+            registerBtn.disabled = true;
+            registerBtn.textContent = 'Registrando...';
+            
+            try {
+                if (window.supabaseEnabled) {
+                    // Crear usuario con Supabase
+                    const { data, error } = await window.supabaseClient.auth.signUp({
+                        email: email,
+                        password: password,
+                        options: {
+                            data: {
+                                full_name: fullName
+                            }
+                        }
+                    });
+                    
+                    if (error) throw error;
+                    
+                    // Mostrar mensaje de éxito
+                    errorEl.classList.add('hidden');
+                    successEl.textContent = '¡Cuenta creada exitosamente! Ya puedes iniciar sesión.';
+                    successEl.classList.remove('hidden');
+                    
+                    // Limpiar formulario
+                    document.getElementById('registerFullName').value = '';
+                    document.getElementById('registerEmail').value = '';
+                    document.getElementById('registerPassword').value = '';
+                    document.getElementById('registerConfirmPassword').value = '';
+                    
+                    // Redirigir al login después de 2 segundos
+                    setTimeout(() => {
+                        showLogin();
+                        document.getElementById('loginEmail').value = email;
+                    }, 2000);
+                } else {
+                    errorEl.textContent = 'Supabase no está configurado. No se pueden crear cuentas en modo local.';
+                    errorEl.classList.remove('hidden');
+                    successEl.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('Error en registro:', error);
+                let errorMessage = 'Error al crear la cuenta';
+                
+                // Mensajes de error personalizados en español
+                if (error.message.includes('already registered')) {
+                    errorMessage = 'Ya existe una cuenta con este email';
+                } else if (error.message.includes('Invalid email')) {
+                    errorMessage = 'El email no es válido';
+                } else if (error.message.includes('Password should be')) {
+                    errorMessage = 'La contraseña es muy débil. Usa al menos 6 caracteres';
+                } else if (error.message.includes('Network')) {
+                    errorMessage = 'Error de conexión. Verifica tu internet';
+                } else {
+                    errorMessage = error.message;
+                }
+                
+                errorEl.textContent = errorMessage;
                 errorEl.classList.remove('hidden');
                 successEl.classList.add('hidden');
-                return;
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'Registrarse';
             }
-            
-            // Create new user
-            const newUser = {
-                id: Date.now(),
-                username: username,
-                password: password,
-                fullName: fullName,
-                tasks: [],
-                snippets: [],
-                calendar: [],
-                notes: [],
-                chatHistory: []
-            };
-            
-            appData.users.push(newUser);
-            
-            // Show success message
-            errorEl.classList.add('hidden');
-            successEl.textContent = '¡Cuenta creada exitosamente! Redirigiendo al login...';
-            successEl.classList.remove('hidden');
-            
-            // Clear form
-            document.getElementById('registerFullName').value = '';
-            document.getElementById('registerUsername').value = '';
-            document.getElementById('registerPassword').value = '';
-            document.getElementById('registerConfirmPassword').value = '';
-            
-            // Redirect to login after 2 seconds
-            setTimeout(() => {
-                showLogin();
-                document.getElementById('loginUsername').value = username;
-            }, 2000);
         }
 
-        function handleLogout() {
-            if (confirm('¿Estás seguro de cerrar sesión?')) {
-                appData.currentUser = null;
+        /**
+         * Maneja el cierre de sesión
+         */
+        async function handleLogout() {
+            if (!confirm('¿Estás seguro de cerrar sesión?')) return;
+            
+            try {
+                if (window.supabaseEnabled) {
+                    // Limpiar listeners
+                    unsubscribers.forEach(unsub => {
+                        if (unsub && unsub.unsubscribe) unsub.unsubscribe();
+                    });
+                    unsubscribers = [];
+                    
+                    // Cerrar sesión en Supabase
+                    const { error } = await window.supabaseClient.auth.signOut();
+                    if (error) throw error;
+                    
+                    // Limpiar datos locales
+                    appData.currentUser = null;
+                    appData.currentUserData = {
+                        fullName: '',
+                        email: '',
+                        tasks: [],
+                        snippets: [],
+                        calendar: [],
+                        notes: [],
+                        chatHistory: []
+                    };
+                } else {
+                    appData.currentUser = null;
+                }
+                
                 currentView = 'dashboard';
                 showLogin();
+            } catch (error) {
+                console.error('Error al cerrar sesión:', error);
+                alert('Error al cerrar sesión: ' + error.message);
             }
         }
 
@@ -2250,12 +3055,13 @@
             editingTaskId = null;
         }
 
-        function saveTask(event) {
+        /**
+         * Guarda una tarea en Supabase o localmente
+         */
+        async function saveTask(event) {
             event.preventDefault();
-            const userData = getCurrentUserData();
             
             const task = {
-                id: editingTaskId || Date.now(),
                 title: document.getElementById('taskTitle').value,
                 description: document.getElementById('taskDescription').value,
                 priority: document.getElementById('taskPriority').value,
@@ -2263,24 +3069,58 @@
                 date: document.getElementById('taskDate').value
             };
 
-            if (editingTaskId) {
-                const index = userData.tasks.findIndex(t => t.id === editingTaskId);
-                userData.tasks[index] = task;
-            } else {
-                userData.tasks.push(task);
+            try {
+                showSyncSpinner(true);
                 
-                // Show notification if high priority
-                if (task.priority === 'alta') {
-                    showNotification(
-                        '¡Tarea de Alta Prioridad Agregada!',
-                        `"${task.title}" se agregó a tus tareas urgentes`
-                    );
+                if (window.supabaseEnabled && appData.currentUser) {
+                    if (editingTaskId) {
+                        // Actualizar tarea existente
+                        const { error } = await window.supabaseClient
+                            .from('tasks')
+                            .update(task)
+                            .eq('id', editingTaskId);
+                        
+                        if (error) throw error;
+                    } else {
+                        // Crear nueva tarea
+                        task.user_id = appData.currentUser;
+                        const { error } = await window.supabaseClient
+                            .from('tasks')
+                            .insert([task]);
+                        
+                        if (error) throw error;
+                        
+                        // Notificar si es de alta prioridad
+                        if (task.priority === 'alta') {
+                            showNotification(
+                                '¡Tarea de Alta Prioridad Agregada!',
+                                `"${task.title}" se agregó a tus tareas urgentes`
+                            );
+                        }
+                    }
+                } else {
+                    // Modo local
+                    const userData = getCurrentUserData();
+                    task.id = editingTaskId || Date.now();
+                    
+                    if (editingTaskId) {
+                        const index = userData.tasks.findIndex(t => t.id === editingTaskId);
+                        userData.tasks[index] = task;
+                    } else {
+                        userData.tasks.push(task);
+                    }
+                    
+                    renderTasks();
+                    checkHighPriorityTasks();
                 }
+                
+                closeTaskModal();
+            } catch (error) {
+                console.error('Error guardando tarea:', error);
+                alert('Error al guardar la tarea: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
-
-            renderTasks();
-            checkHighPriorityTasks();
-            closeTaskModal();
         }
 
         function editTask(id) {
@@ -2291,12 +3131,33 @@
             }
         }
 
-        function deleteTask(id) {
-            if (confirm('¿Estás seguro de eliminar esta tarea?')) {
-                const userData = getCurrentUserData();
-                userData.tasks = userData.tasks.filter(t => t.id !== id);
-                renderTasks();
-                checkHighPriorityTasks();
+        /**
+         * Elimina una tarea de Supabase o localmente
+         */
+        async function deleteTask(id) {
+            if (!confirm('¿Estás seguro de eliminar esta tarea?')) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    const { error } = await window.supabaseClient
+                        .from('tasks')
+                        .delete()
+                        .eq('id', id);
+                    
+                    if (error) throw error;
+                } else {
+                    const userData = getCurrentUserData();
+                    userData.tasks = userData.tasks.filter(t => t.id !== id);
+                    renderTasks();
+                    checkHighPriorityTasks();
+                }
+            } catch (error) {
+                console.error('Error eliminando tarea:', error);
+                alert('Error al eliminar la tarea: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
         }
 
@@ -2426,27 +3287,59 @@
             editingSnippetId = null;
         }
 
-        function saveSnippet(event) {
+        /**
+         * Guarda un snippet en Supabase o localmente
+         */
+        async function saveSnippet(event) {
             event.preventDefault();
-            const userData = getCurrentUserData();
             
             const snippet = {
-                id: editingSnippetId || Date.now(),
                 title: document.getElementById('snippetTitle').value,
                 language: document.getElementById('snippetLanguage').value,
                 code: document.getElementById('snippetCode').value,
                 description: document.getElementById('snippetDescription').value
             };
 
-            if (editingSnippetId) {
-                const index = userData.snippets.findIndex(s => s.id === editingSnippetId);
-                userData.snippets[index] = snippet;
-            } else {
-                userData.snippets.push(snippet);
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    if (editingSnippetId) {
+                        const { error } = await window.supabaseClient
+                            .from('snippets')
+                            .update(snippet)
+                            .eq('id', editingSnippetId);
+                        
+                        if (error) throw error;
+                    } else {
+                        snippet.user_id = appData.currentUser;
+                        const { error } = await window.supabaseClient
+                            .from('snippets')
+                            .insert([snippet]);
+                        
+                        if (error) throw error;
+                    }
+                } else {
+                    const userData = getCurrentUserData();
+                    snippet.id = editingSnippetId || Date.now();
+                    
+                    if (editingSnippetId) {
+                        const index = userData.snippets.findIndex(s => s.id === editingSnippetId);
+                        userData.snippets[index] = snippet;
+                    } else {
+                        userData.snippets.push(snippet);
+                    }
+                    
+                    renderSnippets();
+                }
+                
+                closeSnippetModal();
+            } catch (error) {
+                console.error('Error guardando snippet:', error);
+                alert('Error al guardar el snippet: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
-
-            renderSnippets();
-            closeSnippetModal();
         }
 
         function openSnippetModal(snippetId = null) {
@@ -2480,11 +3373,32 @@
             openSnippetModal(id);
         }
 
-        function deleteSnippet(id) {
-            if (confirm('¿Estás seguro de eliminar este snippet?')) {
-                const userData = getCurrentUserData();
-                userData.snippets = userData.snippets.filter(s => s.id !== id);
-                renderSnippets();
+        /**
+         * Elimina un snippet de Supabase o localmente
+         */
+        async function deleteSnippet(id) {
+            if (!confirm('¿Estás seguro de eliminar este snippet?')) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    const { error } = await window.supabaseClient
+                        .from('snippets')
+                        .delete()
+                        .eq('id', id);
+                    
+                    if (error) throw error;
+                } else {
+                    const userData = getCurrentUserData();
+                    userData.snippets = userData.snippets.filter(s => s.id !== id);
+                    renderSnippets();
+                }
+            } catch (error) {
+                console.error('Error eliminando snippet:', error);
+                alert('Error al eliminar el snippet: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
         }
 
@@ -2590,12 +3504,13 @@
             editingEventId = null;
         }
 
-        function saveEvent(event) {
+        /**
+         * Guarda un evento en Supabase o localmente
+         */
+        async function saveEvent(event) {
             event.preventDefault();
-            const userData = getCurrentUserData();
             
             const eventData = {
-                id: editingEventId || Date.now(),
                 title: document.getElementById('eventTitle').value,
                 date: document.getElementById('eventDate').value,
                 time: document.getElementById('eventTime').value,
@@ -2603,16 +3518,49 @@
                 completed: false
             };
 
-            if (editingEventId) {
-                const index = userData.calendar.findIndex(e => e.id === editingEventId);
-                eventData.completed = userData.calendar[index].completed;
-                userData.calendar[index] = eventData;
-            } else {
-                userData.calendar.push(eventData);
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    if (editingEventId) {
+                        const existingEvent = appData.currentUserData.calendar.find(e => e.id === editingEventId);
+                        eventData.completed = existingEvent?.completed || false;
+                        const { error } = await window.supabaseClient
+                            .from('calendar_events')
+                            .update(eventData)
+                            .eq('id', editingEventId);
+                        
+                        if (error) throw error;
+                    } else {
+                        eventData.user_id = appData.currentUser;
+                        const { error } = await window.supabaseClient
+                            .from('calendar_events')
+                            .insert([eventData]);
+                        
+                        if (error) throw error;
+                    }
+                } else {
+                    const userData = getCurrentUserData();
+                    eventData.id = editingEventId || Date.now();
+                    
+                    if (editingEventId) {
+                        const index = userData.calendar.findIndex(e => e.id === editingEventId);
+                        eventData.completed = userData.calendar[index].completed;
+                        userData.calendar[index] = eventData;
+                    } else {
+                        userData.calendar.push(eventData);
+                    }
+                    
+                    renderCalendar();
+                }
+                
+                closeEventModal();
+            } catch (error) {
+                console.error('Error guardando evento:', error);
+                alert('Error al guardar el evento: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
-
-            renderCalendar();
-            closeEventModal();
         }
 
         function openEventModal(eventId = null) {
@@ -2646,19 +3594,62 @@
             openEventModal(id);
         }
 
-        function deleteEvent(id) {
-            if (confirm('¿Estás seguro de eliminar este evento?')) {
-                const userData = getCurrentUserData();
-                userData.calendar = userData.calendar.filter(e => e.id !== id);
-                renderCalendar();
+        /**
+         * Elimina un evento de Supabase o localmente
+         */
+        async function deleteEvent(id) {
+            if (!confirm('¿Estás seguro de eliminar este evento?')) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    const { error } = await window.supabaseClient
+                        .from('calendar_events')
+                        .delete()
+                        .eq('id', id);
+                    
+                    if (error) throw error;
+                } else {
+                    const userData = getCurrentUserData();
+                    userData.calendar = userData.calendar.filter(e => e.id !== id);
+                    renderCalendar();
+                }
+            } catch (error) {
+                console.error('Error eliminando evento:', error);
+                alert('Error al eliminar el evento: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
         }
 
-        function toggleEventComplete(id) {
-            const userData = getCurrentUserData();
-            const event = userData.calendar.find(e => e.id === id);
-            event.completed = !event.completed;
-            renderCalendar();
+        /**
+         * Marca/desmarca un evento como completado
+         */
+        async function toggleEventComplete(id) {
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    const event = appData.currentUserData.calendar.find(e => e.id === id);
+                    const { error } = await window.supabaseClient
+                        .from('calendar_events')
+                        .update({ completed: !event.completed })
+                        .eq('id', id);
+                    
+                    if (error) throw error;
+                } else {
+                    const userData = getCurrentUserData();
+                    const event = userData.calendar.find(e => e.id === id);
+                    event.completed = !event.completed;
+                    renderCalendar();
+                }
+            } catch (error) {
+                console.error('Error actualizando evento:', error);
+                alert('Error al actualizar el evento: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
+            }
         }
 
         // ==================== NOTES ====================
@@ -2750,26 +3741,58 @@
             editingNoteId = null;
         }
 
-        function saveNote(event) {
+        /**
+         * Guarda una nota en Supabase o localmente
+         */
+        async function saveNote(event) {
             event.preventDefault();
-            const userData = getCurrentUserData();
             
             const note = {
-                id: editingNoteId || Date.now(),
                 title: document.getElementById('noteTitle').value,
                 content: document.getElementById('noteContent').value,
                 date: new Date().toISOString().split('T')[0]
             };
 
-            if (editingNoteId) {
-                const index = userData.notes.findIndex(n => n.id === editingNoteId);
-                userData.notes[index] = note;
-            } else {
-                userData.notes.push(note);
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    if (editingNoteId) {
+                        const { error } = await window.supabaseClient
+                            .from('notes')
+                            .update(note)
+                            .eq('id', editingNoteId);
+                        
+                        if (error) throw error;
+                    } else {
+                        note.user_id = appData.currentUser;
+                        const { error } = await window.supabaseClient
+                            .from('notes')
+                            .insert([note]);
+                        
+                        if (error) throw error;
+                    }
+                } else {
+                    const userData = getCurrentUserData();
+                    note.id = editingNoteId || Date.now();
+                    
+                    if (editingNoteId) {
+                        const index = userData.notes.findIndex(n => n.id === editingNoteId);
+                        userData.notes[index] = note;
+                    } else {
+                        userData.notes.push(note);
+                    }
+                    
+                    renderNotes();
+                }
+                
+                closeNoteModal();
+            } catch (error) {
+                console.error('Error guardando nota:', error);
+                alert('Error al guardar la nota: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
-
-            renderNotes();
-            closeNoteModal();
         }
 
         function openNoteModal(noteId = null) {
@@ -2799,36 +3822,91 @@
             openNoteModal(id);
         }
 
-        function deleteNote(id) {
-            if (confirm('¿Estás seguro de eliminar esta nota?')) {
-                const userData = getCurrentUserData();
-                userData.notes = userData.notes.filter(n => n.id !== id);
-                renderNotes();
+        /**
+         * Elimina una nota de Supabase o localmente
+         */
+        async function deleteNote(id) {
+            if (!confirm('¿Estás seguro de eliminar esta nota?')) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                if (window.supabaseEnabled && appData.currentUser) {
+                    const { error } = await window.supabaseClient
+                        .from('notes')
+                        .delete()
+                        .eq('id', id);
+                    
+                    if (error) throw error;
+                } else {
+                    const userData = getCurrentUserData();
+                    userData.notes = userData.notes.filter(n => n.id !== id);
+                    renderNotes();
+                }
+            } catch (error) {
+                console.error('Error eliminando nota:', error);
+                alert('Error al eliminar la nota: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
         }
 
         // ==================== ASSISTANT ====================
+        /**
+         * Carga el historial del chat desde Firestore o localmente
+         */
         function loadChatHistory() {
             const userData = getCurrentUserData();
             const chatMessages = document.getElementById('chatMessages');
             
-            // Keep only the welcome message, then load history
+            // Mantener solo el mensaje de bienvenida
             const welcomeMsg = chatMessages.querySelector('.chat-message');
             chatMessages.innerHTML = '';
             if (welcomeMsg) {
                 chatMessages.appendChild(welcomeMsg);
             }
             
-            // Load saved history
-            userData.chatHistory.forEach(msg => {
-                addChatMessage(msg.message, msg.sender, false);
-            });
+            // Cargar historial guardado
+            if (userData.chatHistory && userData.chatHistory.length > 0) {
+                const sortedHistory = [...userData.chatHistory].sort((a, b) => {
+                    const timeA = a.timestamp?.toDate ? a.timestamp.toDate() : new Date(a.timestamp);
+                    const timeB = b.timestamp?.toDate ? b.timestamp.toDate() : new Date(b.timestamp);
+                    return timeA - timeB;
+                });
+                
+                sortedHistory.forEach(msg => {
+                    addChatMessage(msg.message, msg.sender, false);
+                });
+            }
         }
 
-        function clearChat() {
-            if (confirm('¿Limpiar todo el historial de chat?')) {
-                const userData = getCurrentUserData();
-                userData.chatHistory = [];
+        /**
+         * Limpia el historial del chat
+         */
+        async function clearChat() {
+            if (!confirm('¿Limpiar todo el historial de chat?')) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                if (window.firebaseEnabled && appData.currentUser) {
+                    // Importar funciones necesarias
+                    const { collection, getDocs, writeBatch, doc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                    
+                    const chatRef = collection(window.firebaseDb, 'users', appData.currentUser, 'chatHistory');
+                    const historySnapshot = await getDocs(chatRef);
+                    
+                    // Eliminar todos los mensajes
+                    const batch = writeBatch(window.firebaseDb);
+                    historySnapshot.docs.forEach(docSnap => {
+                        batch.delete(docSnap.ref);
+                    });
+                    await batch.commit();
+                } else {
+                    const userData = getCurrentUserData();
+                    userData.chatHistory = [];
+                }
+                
                 const chatMessages = document.getElementById('chatMessages');
                 chatMessages.innerHTML = `
                     <div class="chat-message">
@@ -2838,6 +3916,11 @@
                         </div>
                     </div>
                 `;
+            } catch (error) {
+                console.error('Error limpiando chat:', error);
+                alert('Error al limpiar el chat: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
             }
         }
 
@@ -2893,7 +3976,10 @@
             if (el) el.remove();
         }
 
-        function addChatMessage(message, sender, save = true) {
+        /**
+         * Agrega un mensaje al chat y lo guarda en Firestore
+         */
+        async function addChatMessage(message, sender, save = true) {
             const chatMessages = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `chat-message ${sender}`;
@@ -2908,13 +3994,38 @@
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
             if (save) {
-                const userData = getCurrentUserData();
-                userData.chatHistory.push({ message, sender, timestamp: new Date() });
+                try {
+                    if (window.firebaseEnabled && appData.currentUser) {
+                        // Importar funciones necesarias
+                        const { collection, addDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                        
+                        const chatRef = collection(window.firebaseDb, 'users', appData.currentUser, 'chatHistory');
+                        await addDoc(chatRef, {
+                            message: message,
+                            sender: sender,
+                            timestamp: new Date()
+                        });
+                    } else {
+                        const userData = getCurrentUserData();
+                        userData.chatHistory.push({ message, sender, timestamp: new Date() });
+                    }
+                } catch (error) {
+                    console.error('Error guardando mensaje en chat:', error);
+                }
             }
         }
 
         // ==================== USER MANAGEMENT ====================
+        // Nota: La gestión de usuarios solo funciona en modo local
+        // Con Firebase, cada usuario tiene su propia cuenta separada
         function renderUsers() {
+            // En modo Firebase, no mostramos la gestión de usuarios
+            if (window.firebaseEnabled) {
+                navigateTo('dashboard');
+                alert('La gestión de usuarios no está disponible en modo Firebase.\n\nCon Firebase, cada persona tiene su propia cuenta separada y segura.');
+                return;
+            }
+            
             const userList = document.getElementById('userList');
             
             if (!userList) return; // Not in users view
@@ -3309,19 +4420,85 @@
             alert('¡Datos exportados exitosamente!');
         }
 
-        function clearAllData() {
-            const user = getCurrentUser();
-            if (confirm(`¿Estás seguro de que quieres eliminar todos TUS datos?\n\nSe eliminarán tus tareas, snippets, eventos, notas e historial de chat.\n\nEsta acción no se puede deshacer.`)) {
-                if (confirm('Última confirmación: ¿Realmente quieres eliminar todo?')) {
+        /**
+         * Elimina todos los datos del usuario
+         */
+        async function clearAllData() {
+            if (!confirm(`¿Estás seguro de que quieres eliminar todos TUS datos?\n\nSe eliminarán tus tareas, snippets, eventos, notas e historial de chat.\n\nEsta acción no se puede deshacer.`)) return;
+            if (!confirm('Última confirmación: ¿Realmente quieres eliminar todo?')) return;
+            
+            try {
+                showSyncSpinner(true);
+                
+                if (window.firebaseEnabled && appData.currentUser) {
+                    // Importar funciones necesarias
+                    const { collection, getDocs, writeBatch } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+                    
+                    // Eliminar todas las colecciones
+                    const collections = ['tasks', 'snippets', 'calendar', 'notes', 'chatHistory'];
+                    
+                    for (const collectionName of collections) {
+                        const collRef = collection(window.firebaseDb, 'users', appData.currentUser, collectionName);
+                        const snapshot = await getDocs(collRef);
+                        
+                        if (snapshot.docs.length > 0) {
+                            const batch = writeBatch(window.firebaseDb);
+                            snapshot.docs.forEach(docSnap => {
+                                batch.delete(docSnap.ref);
+                            });
+                            await batch.commit();
+                        }
+                    }
+                    
+                    alert('Todos tus datos han sido eliminados de Firebase.');
+                } else {
+                    const user = getCurrentUser();
                     user.tasks = [];
                     user.snippets = [];
                     user.calendar = [];
                     user.notes = [];
                     user.chatHistory = [];
                     
-                    initializeApp();
                     alert('Todos tus datos han sido eliminados.');
                 }
+                
+                initializeApp();
+            } catch (error) {
+                console.error('Error eliminando datos:', error);
+                alert('Error al eliminar los datos: ' + error.message);
+            } finally {
+                showSyncSpinner(false);
+            }
+        }
+        
+        /**
+         * Muestra el modal con instrucciones de Firebase
+         */
+        function showFirebaseInstructions() {
+            document.getElementById('firebaseInstructionsModal').classList.add('active');
+            updateFirebaseStatus();
+        }
+        
+        /**
+         * Cierra el modal de instrucciones de Firebase
+         */
+        function closeFirebaseInstructions() {
+            document.getElementById('firebaseInstructionsModal').classList.remove('active');
+        }
+        
+        /**
+         * Actualiza el estado de Firebase en la configuración
+         */
+        function updateFirebaseStatus() {
+            const statusEl = document.getElementById('firebaseStatus');
+            if (!statusEl) return;
+            
+            if (window.firebaseEnabled) {
+                statusEl.innerHTML = '✅ Firebase configurado y conectado<br><small>Sincronización en la nube activa</small>';
+                statusEl.style.color = 'var(--success)';
+            } else {
+                statusEl.innerHTML = '⚠️ Firebase no configurado - Modo local<br><small>Los datos no se sincronizan entre dispositivos</small>';
+                statusEl.style.color = 'var(--warning)';
             }
         }
 
@@ -3336,6 +4513,72 @@
             };
             return text.replace(/[&<>"']/g, m => map[m]);
         }
+        
+        /**
+         * Elimina la cuenta del usuario de Firebase
+         */
+        async function deleteAccount() {
+            if (!window.firebaseEnabled) {
+                alert('Esta función solo está disponible con Firebase configurado.');
+                return;
+            }
+            
+            const confirmation = prompt(
+                'ADVERTENCIA: Esta acción es IRREVERSIBLE.\n\n' +
+                'Se eliminarán:\n' +
+                '- Tu cuenta de Firebase\n' +
+                '- Todas tus tareas\n' +
+                '- Todos tus snippets\n' +
+                '- Todos tus eventos\n' +
+                '- Todas tus notas\n' +
+                '- Todo tu historial\n\n' +
+                'Escribe "ELIMINAR" para confirmar:'
+            );
+            
+            if (confirmation !== 'ELIMINAR') {
+                alert('Eliminación cancelada.');
+                return;
+            }
+            
+            try {
+                showSyncSpinner(true);
+                const user = window.firebaseAuth.currentUser;
+                
+                // Primero eliminar todos los datos de Firestore
+                await clearAllData();
+                
+                // Luego eliminar la cuenta de Authentication
+                await user.delete();
+                
+                alert('Tu cuenta ha sido eliminada permanentemente.');
+                
+                // Redirigir al login
+                appData.currentUser = null;
+                showLogin();
+            } catch (error) {
+                console.error('Error eliminando cuenta:', error);
+                
+                let errorMessage = 'Error al eliminar la cuenta.';
+                if (error.code === 'auth/requires-recent-login') {
+                    errorMessage = 'Por seguridad, necesitas volver a iniciar sesión antes de eliminar tu cuenta. Cierra sesión e inicia de nuevo.';
+                } else {
+                    errorMessage += ' ' + error.message;
+                }
+                
+                alert(errorMessage);
+            } finally {
+                showSyncSpinner(false);
+            }
+        }
+        
+        // Actualizar estado de Firebase cuando se carga la vista de settings
+        const originalNavigateTo = navigateTo;
+        navigateTo = function(view) {
+            originalNavigateTo(view);
+            if (view === 'settings') {
+                setTimeout(updateFirebaseStatus, 100);
+            }
+        };
     </script>
 </body>
 </html>
